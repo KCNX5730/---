@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f3f3">
+  <meta name="theme-color" content="#0067c0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KCNX OS">
+  <meta name="description" content="KCNX ClientServer — a Windows 11 style desktop environment running entirely in your browser.">
   <title>KCNXClientServer 192.10.22</title>
+
+  <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/windows-11.png">
+  <link rel="icon" href="https://img.icons8.com/color/48/windows-11.png">
+  <link rel="manifest" id="pwaManifest">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -32,6 +38,7 @@
       --glass: rgba(243, 243, 243, 0.85);
       --border-light: rgba(0, 0, 0, 0.1);
       --tray-hover: rgba(0, 0, 0, 0.06);
+      --ui-font: 13px;
     }
 
     html, body {
@@ -43,6 +50,23 @@
       background: #000;
       touch-action: none;
       overscroll-behavior: none;
+    }
+
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    #brightness-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9000;
+      transition: opacity 0.25s ease;
     }
 
     #fs-hint {
@@ -114,26 +138,29 @@
       height: 100%;
     }
 
+    /* ---------- DRAGGABLE DESKTOP ICONS ---------- */
     .desktop-icons-container {
       position: absolute;
-      top: 10px; left: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      inset: 0;
       z-index: 5;
+      pointer-events: none;
     }
     .desktop-icon {
+      position: absolute;
       display: flex;
       flex-direction: column;
       align-items: center;
       width: 56px;
       padding: 5px 4px;
-      border-radius: 3px;
-      cursor: pointer;
+      border-radius: 4px;
+      cursor: grab;
       color: #fff;
       text-shadow: 0 1px 3px rgba(0,0,0,0.85);
       transition: background 0.1s;
+      pointer-events: auto;
+      touch-action: none;
     }
+    .desktop-icon.dragging { cursor: grabbing; background: rgba(255,255,255,0.2); }
     .desktop-icon img {
       width: 32px;
       height: 32px;
@@ -327,6 +354,7 @@
     .settings-toggle {
       width: 38px; height: 20px; border-radius: 10px; background: #ccc;
       position: relative; cursor: pointer; transition: background 0.2s;
+      flex-shrink: 0;
     }
     .settings-toggle.on { background: var(--accent); }
     .settings-toggle::after {
@@ -469,7 +497,7 @@
       overflow: auto;
       padding: 14px;
       color: var(--win-text);
-      font-size: 13px;
+      font-size: var(--ui-font, 13px);
       line-height: 1.5;
       -webkit-overflow-scrolling: touch;
       background: #ffffff;
@@ -485,7 +513,7 @@
     .explorer-toolbar { display: flex; gap: 8px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #eee; align-items: center; }
     .explorer-btn { padding: 4px 10px; border-radius: 4px; border: 1px solid #ccc; background: #f9f9f9; cursor: pointer; font-size: 11.5px; display: flex; align-items: center; gap: 5px; }
     .explorer-btn:hover { background: #eee; }
-    
+
     .explorer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 8px; align-content: start; }
     .explorer-folder { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 5px; border-radius: 6px; cursor: pointer; transition: background 0.1s; text-align: center; position: relative; }
     .explorer-folder:hover { background: rgba(0,0,0,0.05); }
@@ -515,13 +543,47 @@
     .settings-sidebar {
       width: 220px; background: #f8bbd0; padding: 20px 10px; flex-shrink: 0; overflow-y: auto; color: #333;
     }
+    .settings-brand {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px;
+      font-weight: 600; font-size: 14px;
+    }
+    .settings-brand i { color: var(--accent); font-size: 18px; }
     .settings-nav-item {
       display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 2px;
       border-radius: 6px; cursor: pointer; font-size: 13px; transition: background 0.1s;
     }
     .settings-nav-item:hover { background: rgba(255,255,255,0.3); }
-    .settings-nav-item.active { background: rgba(255,255,255,0.5); font-weight: 600; }
-    .settings-nav-item i { width: 18px; text-align: center; font-size: 14px; color: #0067c0; }
+    .settings-nav-item.active { background: rgba(255,255,255,0.55); font-weight: 600; }
+    .settings-nav-item i { width: 18px; text-align: center; font-size: 14px; color: var(--accent); }
+
+    .settings-layout { display: flex; height: 100%; background: #f8bbd0; }
+    .settings-main {
+      flex: 1; padding: 22px; overflow-y: auto; background: #fff;
+      border-radius: 8px 0 0 8px; margin: 10px 10px 10px 0; color: #1a1a1a;
+    }
+    .settings-h2 { font-size: 22px; margin-bottom: 18px; font-weight: 600; color: #222; }
+    .settings-card { background: #f9f9f9; padding: 16px; border-radius: 8px; margin-bottom: 14px; border: 1px solid #eee; }
+    .settings-h3 { font-size: 15px; margin-bottom: 10px; font-weight: 600; color: #333; }
+    .settings-desc { font-size: 12px; color: #666; margin-bottom: 10px; }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; gap: 12px;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-range { width: 150px; accent-color: var(--accent); cursor: pointer; }
+    .settings-btn {
+      border: none; background: var(--accent); color: #fff; padding: 8px 14px;
+      border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .settings-btn:hover { filter: brightness(1.1); }
+    .settings-btn.danger { background: #d13438; }
+    .accent-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+    .accent-swatch {
+      width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+    }
+    .accent-swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
 
     .calc-display { background: #f0f0f0; border-radius: 6px; padding: 16px; text-align: right; font-size: 30px; font-weight: 300; color: #000; margin-bottom: 9px; min-height: 60px; }
     .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
@@ -546,7 +608,7 @@
     .store-sidebar .store-nav-btn.active { color: var(--accent); background: rgba(0, 103, 192, 0.1); }
     .store-content { flex: 1; padding: 20px; overflow-y: auto; }
     .store-title { font-size: 20px; font-weight: 600; margin-bottom: 16px; color: #000; }
-    
+
     .store-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -563,7 +625,7 @@
     .store-card img { width: 48px; height: 48px; margin-bottom: 12px; object-fit: contain; }
     .store-card .title { font-size: 14px; font-weight: 600; color: #000; margin-bottom: 4px; }
     .store-card .size { font-size: 11px; color: #666; margin-bottom: 12px; }
-    
+
     .store-btn {
       width: 100%; padding: 8px 0; border-radius: 4px;
       border: none; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -667,6 +729,99 @@
     .bg-thumb:hover { transform: scale(1.02); }
     .bg-thumb.active { border-color: var(--accent); }
 
+    /* ---------- DARK THEME ---------- */
+    body.dark {
+      --win-bg: #1f1f1f;
+      --win-text: #eaeaea;
+      --win-text-dim: #a0a0a0;
+      --glass: rgba(32, 32, 32, 0.85);
+      --border-light: rgba(255,255,255,0.12);
+      --tray-hover: rgba(255,255,255,0.08);
+    }
+    body.dark .weather-info,
+    body.dark .tray-clock,
+    body.dark .lang-stacked { color: #fff; }
+    body.dark .tray-item img { filter: brightness(0) invert(1); }
+    body.dark .taskbar-icon:hover { background: rgba(255,255,255,0.1); }
+    body.dark .window,
+    body.dark .window-body { background: #1f1f1f; color: #eaeaea; }
+    body.dark .window-header { background: #2b2b2b; border-bottom-color: #111; }
+    body.dark .window-title { color: #eaeaea; }
+    body.dark .win-btn { color: #eaeaea; }
+    body.dark .win-btn:hover { background: rgba(255,255,255,0.1); }
+    body.dark .win-btn img { filter: brightness(0) invert(1); }
+    body.dark .start-menu,
+    body.dark .tray-flyout,
+    body.dark .context-menu { background: rgba(32,32,32,0.97); border-color: rgba(255,255,255,0.12); }
+    body.dark .start-header,
+    body.dark .start-footer-user,
+    body.dark .start-app-item,
+    body.dark .flyout-title,
+    body.dark .flyout-row,
+    body.dark .context-item { color: #eaeaea; }
+    body.dark .context-item i { color: #ccc; }
+    body.dark .context-item:hover,
+    body.dark .start-app-item:hover,
+    body.dark .flyout-row:hover { background: rgba(255,255,255,0.08); }
+    body.dark .context-sep,
+    body.dark .start-footer,
+    body.dark .flyout-title { border-color: rgba(255,255,255,0.12); }
+    body.dark .start-footer-buttons button { color: #eaeaea; }
+    body.dark .start-footer-buttons button:hover { background: rgba(255,255,255,0.1); }
+    body.dark .explorer-nav { border-right-color: #333; }
+    body.dark .explorer-nav-item { color: #bbb; }
+    body.dark .explorer-nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    body.dark .explorer-folder span,
+    body.dark .explorer-content h4 { color: #ddd; }
+    body.dark .explorer-toolbar { border-bottom-color: #333; }
+    body.dark .explorer-btn { background: #2b2b2b; border-color: #444; color: #ddd; }
+    body.dark .explorer-btn:hover { background: #3a3a3a; }
+    body.dark .explorer-folder:hover { background: rgba(255,255,255,0.08); }
+    body.dark .notepad-textarea { background: #1f1f1f; color: #eaeaea; }
+    body.dark .notepad-menubar { background: #2b2b2b; border-bottom-color: #111; }
+    body.dark .notepad-menubar span { color: #ccc; }
+    body.dark .calc-display { background: #2b2b2b; color: #fff; }
+    body.dark .calc-btn { background: #2b2b2b; color: #fff; }
+    body.dark .calc-btn:hover { background: #3a3a3a; }
+    body.dark .store-layout,
+    body.dark .store-content { background: #1f1f1f; color: #eaeaea; }
+    body.dark .store-sidebar { background: #2b2b2b; border-right-color: #111; }
+    body.dark .store-sidebar .store-nav-btn { color: #ccc; }
+    body.dark .store-card { border-color: #3a3a3a; background: #262626; }
+    body.dark .store-card .title { color: #eee; }
+    body.dark .store-card .size { color: #aaa; }
+    body.dark .store-title { color: #eee; }
+    body.dark .store-btn.installed { background: #3a3a3a; color: #ccc; }
+    body.dark .drive-name { color: #eee; }
+    body.dark .drive-subtext { color: #aaa; }
+    body.dark .app-list-item { border-bottom-color: #333; }
+    body.dark .settings-layout { background: #1a1a1a; }
+    body.dark .settings-sidebar { background: #241f28; color: #eaeaea; }
+    body.dark .settings-nav-item:hover { background: rgba(255,255,255,0.08); }
+    body.dark .settings-nav-item.active { background: rgba(255,255,255,0.14); }
+    body.dark .settings-main { background: #242424; color: #eaeaea; }
+    body.dark .settings-h2 { color: #f0f0f0; }
+    body.dark .settings-card { background: #2b2b2b; border-color: #3a3a3a; }
+    body.dark .settings-h3 { color: #eee; }
+    body.dark .settings-desc { color: #aaa; }
+    body.dark .settings-row { border-bottom-color: rgba(255,255,255,0.08); }
+    body.dark .toast { background: rgba(45,45,45,0.97); border-color: rgba(255,255,255,0.12); }
+    body.dark .toast-title { color: #fff; }
+    body.dark .toast-msg { color: #bbb; }
+    body.dark .weather-widget-window,
+    body.dark .weather-widget-header { background: #2b2b2b; color: #eee; border-color: #111; }
+
+    body.no-transparency .taskbar,
+    body.no-transparency .start-menu,
+    body.no-transparency .tray-flyout,
+    body.no-transparency .context-menu,
+    body.no-transparency .toast {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.no-transparency .taskbar { background: #f3f3f3; }
+    body.dark.no-transparency .taskbar { background: #202020; }
+
     @media (max-width: 720px) {
       :root { --taskbar-h: 44px; }
       .start-apps { grid-template-columns: repeat(5, 1fr); }
@@ -765,6 +920,8 @@
 <body>
 
 <div id="fs-hint">Tap anywhere to enter fullscreen</div>
+
+<div id="brightness-overlay"></div>
 
 <div id="loading-screen">
   <img src="https://img.icons8.com/color/48/windows-11.png" alt="Windows Logo" class="loading-logo">
@@ -889,6 +1046,130 @@
 </div>
 
 <script>
+/* ============================================================
+   PWA — installable app with generated manifest
+   ============================================================ */
+(function initPWA() {
+  try {
+    const base = location.href.replace(/[^/]*$/, '');
+    const manifest = {
+      name: 'KCNX ClientServer',
+      short_name: 'KCNX OS',
+      description: 'A Windows 11 style desktop environment running entirely in your browser.',
+      start_url: location.href.split('#')[0],
+      scope: base,
+      display: 'standalone',
+      display_override: ['standalone', 'minimal-ui'],
+      orientation: 'any',
+      background_color: '#000000',
+      theme_color: '#0067c0',
+      categories: ['productivity', 'utilities'],
+      icons: [
+        { src: 'https://img.icons8.com/color/192/windows-11.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'https://img.icons8.com/color/512/windows-11.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'https://img.icons8.com/color/512/windows-11.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.getElementById('pwaManifest');
+    if (link) link.setAttribute('href', URL.createObjectURL(blob));
+  } catch (e) { /* manifest unsupported — ignore */ }
+
+  /* Optional service worker (only works when served from a real file) */
+  try {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = "self.addEventListener('fetch', function(e){});";
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  } catch (e) {}
+})();
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  showToast('App Installed', 'KCNX OS was installed on your device.', 'https://img.icons8.com/color/48/windows-11.png');
+});
+
+function promptInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; }).catch(() => {});
+  } else {
+    showToast('Install App', 'Open your browser menu and choose "Install app" / "Add to Home Screen".', 'https://img.icons8.com/color/48/windows-11.png');
+  }
+}
+
+/* ============================================================
+   SETTINGS STORE
+   ============================================================ */
+const SETTINGS_KEY = 'kcnx_settings_v1';
+const DEFAULT_SETTINGS = {
+  accent: '#0067c0',
+  dark: false,
+  brightness: 100,
+  volume: 75,
+  muted: false,
+  clock24: true,
+  showSeconds: false,
+  reduceMotion: false,
+  textSize: 13,
+  transparency: true
+};
+const ACCENT_COLORS = ['#0067c0', '#0078d4', '#00b7c3', '#107c10', '#8764b8', '#c239b3', '#e3008c', '#da3b01', '#ff8c00', '#8e562e'];
+let appSettings = Object.assign({}, DEFAULT_SETTINGS);
+let currentSettingsCategory = 'system';
+
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    appSettings = Object.assign({}, DEFAULT_SETTINGS, raw);
+  } catch (e) {
+    appSettings = Object.assign({}, DEFAULT_SETTINGS);
+  }
+}
+function persistSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings)); } catch (e) {}
+}
+function hexToRgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const num = parseInt(full, 16);
+  const r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+function applySettings() {
+  const root = document.documentElement;
+  root.style.setProperty('--accent', appSettings.accent);
+  root.style.setProperty('--accent-glow', hexToRgba(appSettings.accent, 0.35));
+  root.style.setProperty('--ui-font', appSettings.textSize + 'px');
+  document.body.classList.toggle('dark', !!appSettings.dark);
+  document.body.classList.toggle('reduce-motion', !!appSettings.reduceMotion);
+  document.body.classList.toggle('no-transparency', !appSettings.transparency);
+  const overlay = document.getElementById('brightness-overlay');
+  if (overlay) overlay.style.opacity = String(Math.max(0, (100 - appSettings.brightness) / 100) * 0.85);
+  updateClock();
+}
+function setSetting(key, value) {
+  appSettings[key] = value;
+  persistSettings();
+  applySettings();
+}
+function toggleSetting(key) {
+  appSettings[key] = !appSettings[key];
+  persistSettings();
+  applySettings();
+  refreshSettings();
+}
+function refreshSettings() {
+  const w = openWindows['settings'];
+  if (w) renderSettingsView(w.el.querySelector('.window-body'), currentSettingsCategory);
+}
+
 /* FULLSCREEN CONTROLLER */
 function isFullscreen() {
   return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
@@ -951,8 +1232,8 @@ dbRequest.onupgradeneeded = (e) => {
   if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
   if (!db.objectStoreNames.contains('installedApps')) db.createObjectStore('installedApps', { keyPath: 'id' });
 };
-dbRequest.onsuccess = (e) => { 
-  db = e.target.result; 
+dbRequest.onsuccess = (e) => {
+  db = e.target.result;
   loadInstalledApps(() => {
     buildUI();
     renderStartMenu();
@@ -985,12 +1266,14 @@ const BG_OPTIONS = [
   'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1920&q=80',
   'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1920&q=80'
 ];
+let currentWallpaper = BG_OPTIONS[0];
 
 function saveBackground(url) {
+  currentWallpaper = url;
+  document.getElementById('desktop').style.backgroundImage = `url('${url}')`;
   if (!db) return;
   const tx = db.transaction('state', 'readwrite');
   tx.objectStore('state').put(url, 'wallpaper');
-  document.getElementById('desktop').style.backgroundImage = `url('${url}')`;
 }
 
 function loadBackground() {
@@ -999,6 +1282,7 @@ function loadBackground() {
   const req = tx.objectStore('state').get('wallpaper');
   req.onsuccess = () => {
     if (req.result) {
+      currentWallpaper = req.result;
       document.getElementById('desktop').style.backgroundImage = `url('${req.result}')`;
     }
   };
@@ -1013,7 +1297,6 @@ const DEFAULT_INSTALLED = [
   { id: 'notepad', name: 'Notepad', size: 0, icon: 'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/notepad.ico', category: 'apps' },
   { id: 'calculator', name: 'Calculator', size: 0, icon: 'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/calculator.ico', category: 'apps' },
   { id: 'terminal', name: 'Terminal', size: 0, icon: 'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/terminal.ico', category: 'apps' },
-  { id: 'devcpp', name: 'Dev C++', size: 0, icon: 'https://files.catbox.moe/yzk8uh.ico', category: 'apps' },
   { id: 'netflix', name: 'Netflix', size: 0, icon: 'https://img.icons8.com/color/48/netflix.png', category: 'apps' },
   { id: 'recyclebin', name: 'Recycle Bin', size: 0, icon: 'https://img.icons8.com/color/48/recycle-bin.png', category: 'apps' }
 ];
@@ -1033,7 +1316,7 @@ const APP_CATALOG = [
 ];
 
 let installedApps = [];
-let activeInstalls = {}; 
+let activeInstalls = {};
 
 function loadInstalledApps(callback) {
   if (!db) { callback(); return; }
@@ -1041,12 +1324,21 @@ function loadInstalledApps(callback) {
   const store = tx.objectStore('installedApps');
   const req = store.getAll();
   req.onsuccess = () => {
-    installedApps = req.result;
+    let loaded = req.result || [];
+    /* Dev C++ was removed from this build — purge it if it exists */
+    if (loaded.some(a => a.id === 'devcpp')) {
+      loaded = loaded.filter(a => a.id !== 'devcpp');
+      try {
+        const txd = db.transaction('installedApps', 'readwrite');
+        txd.objectStore('installedApps').delete('devcpp');
+      } catch (e) {}
+    }
+    installedApps = loaded;
     if (installedApps.length === 0) {
       const tx2 = db.transaction('installedApps', 'readwrite');
       const store2 = tx2.objectStore('installedApps');
       DEFAULT_INSTALLED.forEach(app => store2.put(app));
-      installedApps = [...DEFAULT_INSTALLED];
+      installedApps = DEFAULT_INSTALLED.slice();
     } else if (!installedApps.some(a => a.id === 'netflix')) {
       const nf = DEFAULT_INSTALLED.find(a => a.id === 'netflix');
       if (nf) { installedApps.push(nf); saveInstalledApp(nf); }
@@ -1072,7 +1364,7 @@ const ALL_APPS_MAP = {};
 DEFAULT_INSTALLED.forEach(a => ALL_APPS_MAP[a.id] = a);
 APP_CATALOG.forEach(a => ALL_APPS_MAP[a.id] = a);
 
-const PERMANENT_TASKBAR_KEYS = ['start', 'taskview', 'edge', 'store', 'explorer', 'devcpp', 'netflix'];
+const PERMANENT_TASKBAR_KEYS = ['start', 'taskview', 'edge', 'store', 'explorer', 'netflix'];
 
 function formatSize(mb) {
   if (!mb || mb === 0) return 'System App';
@@ -1088,7 +1380,6 @@ function buildUI() {
     { key: 'edge',    img: `${IMG}/edge.png`,         label: 'Edge' },
     { key: 'store',   img: `${IMG}/store.ico`,        label: 'Store' },
     { key: 'explorer',img: `${IMG}/explorer.png`,     label: 'File Explorer' },
-    { key: 'devcpp',  img: 'https://files.catbox.moe/yzk8uh.ico', label: 'Dev C++' },
     { key: 'netflix', img: 'https://img.icons8.com/color/48/netflix.png', label: 'Netflix' }
   ];
 
@@ -1133,11 +1424,10 @@ function removeTaskbarIcon(key) {
 function renderStartMenu() {
   const container = document.getElementById('startApps');
   container.innerHTML = '';
-  
+
   installedApps.sort((a, b) => a.name.localeCompare(b.name)).forEach(app => {
     let iconUrl = app.icon || `https://img.icons8.com/color/48/${app.id}.png`;
-    if (app.id === 'devcpp') iconUrl = 'https://files.catbox.moe/yzk8uh.ico';
-    
+
     container.innerHTML += `
       <div class="start-app-item" data-app="${app.id}">
         <img src="${iconUrl}" alt="${app.name}" draggable="false" onerror="this.src='https://img.icons8.com/color/48/application.png'">
@@ -1166,7 +1456,7 @@ function showToast(title, msg, icon) {
 }
 
 /* WINDOW MANAGER (MULTI-WINDOW) */
-let openWindows = {}; 
+let openWindows = {};
 let topZIndex = 300;
 
 function focusWindow(key) {
@@ -1174,7 +1464,7 @@ function focusWindow(key) {
   if (!winObj) return;
   topZIndex++;
   winObj.el.style.zIndex = topZIndex;
-  
+
   if (winObj.el.classList.contains('open')) {
     document.querySelectorAll('.taskbar-icon').forEach(el => {
       if (el.dataset.app === key) el.classList.add('active-app');
@@ -1237,7 +1527,7 @@ function openApp(key) {
   const winEl = document.createElement('div');
   winEl.className = 'window';
   winEl.id = `window-${key}`;
-  
+
   winEl.innerHTML = `
     <div class="window-header" id="windowHeader-${key}">
       <div class="window-title">
@@ -1254,7 +1544,7 @@ function openApp(key) {
   `;
 
   container.appendChild(winEl);
-  
+
   const winObj = {
     el: winEl,
     isMaximized: false,
@@ -1326,17 +1616,12 @@ function openApp(key) {
     winBody.style.position = 'relative';
     winBody.innerHTML = `
       <iframe src="https://kcnx5730.github.io/3.14159" title="Microsoft Edge" style="position:absolute;inset:0;width:100%;height:100%;border:none;background:#fff;display:block;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
-  } else if (key === 'devcpp') {
-    winBody.style.padding = '0';
-    winBody.style.overflow = 'hidden';
-    winBody.style.position = 'relative';
-    winBody.innerHTML = `
-      <iframe src="https://kcnx5730.github.io/Integrated-Development-Environment/" title="Dev C++" style="position:absolute;inset:0;width:100%;height:100%;border:none;background:#fff;display:block;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
   } else if (key === 'netflix') {
     winBody.style.padding = '0';
     winBody.style.overflow = 'hidden';
     winBody.style.position = 'relative';
-    renderNetflix(winBody);
+    winBody.innerHTML = `
+      <iframe src="https://kcnx5730.github.io/kcnxdevsitepersonal/" title="Netflix" style="position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;display:block;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
   } else {
     const url = app.url || 'https://example.com';
     winBody.style.padding = '0';
@@ -1694,59 +1979,154 @@ function initTerminal(key) {
   });
 }
 
-/* SETTINGS VIEW */
+/* ============================================================
+   SETTINGS VIEW (expanded)
+   ============================================================ */
 function renderSettingsView(winBody, category) {
+  currentSettingsCategory = category || 'system';
+
+  const navItems = [
+    { id: 'system',          icon: 'fa-desktop',        label: 'System' },
+    { id: 'personalization', icon: 'fa-palette',        label: 'Personalization' },
+    { id: 'display',         icon: 'fa-sun',            label: 'Display' },
+    { id: 'sound',           icon: 'fa-volume-high',    label: 'Sound' },
+    { id: 'network',         icon: 'fa-wifi',           label: 'Network & Internet' },
+    { id: 'apps',            icon: 'fa-th-large',       label: 'Apps' },
+    { id: 'time',            icon: 'fa-clock',          label: 'Time & Language' },
+    { id: 'accessibility',   icon: 'fa-universal-access', label: 'Accessibility' },
+    { id: 'privacy',         icon: 'fa-shield-halved',  label: 'Privacy & Security' },
+    { id: 'update',          icon: 'fa-sync',           label: 'Windows Update' }
+  ];
+
   const sidebar = `
     <div class="settings-sidebar">
-      <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px;">
-        <i class="fas fa-cog" style="color: #0067c0; font-size: 18px;"></i>
-        <span style="font-weight: 600; font-size: 14px;">Settings</span>
-      </div>
-      <div class="settings-nav-item ${category === 'system' ? 'active' : ''}" onclick="renderSettingsView(this.closest('.window-body'), 'system')"><i class="fas fa-desktop"></i> System</div>
-      <div class="settings-nav-item ${category === 'network' ? 'active' : ''}" onclick="renderSettingsView(this.closest('.window-body'), 'network')"><i class="fas fa-wifi"></i> Network & Internet</div>
-      <div class="settings-nav-item ${category === 'apps' ? 'active' : ''}" onclick="renderSettingsView(this.closest('.window-body'), 'apps')"><i class="fas fa-th-large"></i> Apps</div>
-      <div class="settings-nav-item ${category === 'update' ? 'active' : ''}" onclick="renderSettingsView(this.closest('.window-body'), 'update')"><i class="fas fa-sync"></i> Windows Update</div>
-    </div>
-  `;
+      <div class="settings-brand"><i class="fas fa-cog"></i><span>Settings</span></div>
+      ${navItems.map(n => `
+        <div class="settings-nav-item ${category === n.id ? 'active' : ''}" onclick="renderSettingsView(this.closest('.window-body'), '${n.id}')">
+          <i class="fas ${n.icon}"></i> ${n.label}
+        </div>`).join('')}
+    </div>`;
 
   let content = '';
 
   if (category === 'system') {
     content = `
-      <h2 style="font-size: 22px; margin-bottom: 20px; color: #333;">System</h2>
-      <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #eee;">
-        <h3 style="font-size: 15px; margin-bottom: 12px; color: #333;">Background</h3>
-        <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Select a background image to apply</p>
+      <h2 class="settings-h2">System</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Device specifications</h3>
+        <div class="settings-row"><span>Device name</span><span>KCNX-CLIENT-01</span></div>
+        <div class="settings-row"><span>Processor</span><span>Intel Core i7-6700 @ 3.40GHz</span></div>
+        <div class="settings-row"><span>Installed RAM</span><span>8.00 GB</span></div>
+        <div class="settings-row"><span>System type</span><span>64-bit OS, x64-based processor</span></div>
+        <div class="settings-row"><span>Edition</span><span>Windows 11 Pro (Web Edition)</span></div>
+        <div class="settings-row"><span>Version</span><span>23H2 · Build 22631.3155</span></div>
+        <div class="settings-row"><span>Browser engine</span><span>${navigator.userAgent.split(') ')[0].split(' (')[0] || 'Unknown'}</span></div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Install KCNX OS</h3>
+        <p class="settings-desc">Install this desktop as a standalone app on your device.</p>
+        <button class="settings-btn" onclick="promptInstall()"><i class="fas fa-download"></i> Install app</button>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Desktop icons</h3>
+        <p class="settings-desc">Restore all desktop icons to their default positions.</p>
+        <button class="settings-btn" onclick="resetDesktopIcons()"><i class="fas fa-arrows-rotate"></i> Reset icon layout</button>
+      </div>`;
+  } else if (category === 'personalization') {
+    content = `
+      <h2 class="settings-h2">Personalization</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Background</h3>
+        <p class="settings-desc">Choose a wallpaper for your desktop.</p>
         <div class="bg-selector">
-          ${BG_OPTIONS.map((url) => `
-            <div class="bg-thumb" style="background-image: url('${url}');" onclick="saveBackground('${url}'); document.querySelectorAll('.bg-thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active');"></div>
+          ${BG_OPTIONS.map(url => `
+            <div class="bg-thumb ${currentWallpaper === url ? 'active' : ''}" style="background-image: url('${url}');"
+                 onclick="saveBackground('${url}'); this.parentElement.querySelectorAll('.bg-thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active');"></div>
           `).join('')}
         </div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Colors</h3>
+        <div class="settings-row">
+          <span>Accent color</span>
+          <div class="accent-swatches">
+            ${ACCENT_COLORS.map(c => `<span class="accent-swatch ${appSettings.accent === c ? 'active' : ''}" style="background:${c}" onclick="setSetting('accent','${c}'); refreshSettings();"></span>`).join('')}
+          </div>
+        </div>
+        <div class="settings-row"><span>Dark mode</span><div class="settings-toggle ${appSettings.dark ? 'on' : ''}" onclick="toggleSetting('dark')"></div></div>
+        <div class="settings-row"><span>Transparency effects</span><div class="settings-toggle ${appSettings.transparency ? 'on' : ''}" onclick="toggleSetting('transparency')"></div></div>
+      </div>`;
+  } else if (category === 'display') {
+    content = `
+      <h2 class="settings-h2">Display</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Brightness</h3>
+        <div class="settings-row">
+          <span>Screen brightness</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="range" class="settings-range" min="20" max="100" value="${appSettings.brightness}"
+                   oninput="setSetting('brightness', +this.value); document.getElementById('brightVal').textContent = this.value + '%';">
+            <span id="brightVal" style="font-size:12px; width:38px; text-align:right;">${appSettings.brightness}%</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Text size</h3>
+        <div class="settings-row">
+          <span>Interface font size</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="range" class="settings-range" min="11" max="18" value="${appSettings.textSize}"
+                   oninput="setSetting('textSize', +this.value); document.getElementById('fontVal').textContent = this.value + 'px';">
+            <span id="fontVal" style="font-size:12px; width:38px; text-align:right;">${appSettings.textSize}px</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Resolution</h3>
+        <div class="settings-row"><span>Viewport</span><span>${window.innerWidth} × ${window.innerHeight}</span></div>
+        <div class="settings-row"><span>Pixel ratio</span><span>${(window.devicePixelRatio || 1).toFixed(2)}x</span></div>
+      </div>`;
+  } else if (category === 'sound') {
+    content = `
+      <h2 class="settings-h2">Sound</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Output</h3>
+        <div class="settings-row">
+          <span>Master volume</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="range" class="settings-range" min="0" max="100" value="${appSettings.volume}"
+                   oninput="setSetting('volume', +this.value); document.getElementById('volVal').textContent = this.value + '%';">
+            <span id="volVal" style="font-size:12px; width:38px; text-align:right;">${appSettings.volume}%</span>
+          </div>
+        </div>
+        <div class="settings-row"><span>Mute all sounds</span><div class="settings-toggle ${appSettings.muted ? 'on' : ''}" onclick="toggleSetting('muted')"></div></div>
+        <div class="settings-row"><span>Output device</span><span>Speakers (Realtek Audio)</span></div>
       </div>`;
   } else if (category === 'network') {
     content = `
-      <h2 style="font-size: 22px; margin-bottom: 20px; color: #333;">Network & Internet</h2>
-      <div style="background: #f9f9f9; padding: 16px; border-radius: 8px; border: 1px solid #eee;">
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-          <i class="fas fa-wifi" style="font-size:24px; color:var(--accent);"></i>
-          <div>
-            <div style="font-weight:600; font-size:14px;">Wi-Fi Status</div>
-            <div style="font-size:12px; color:#10b981;">Connected to KCNX_HighSpeed_5G</div>
-          </div>
+      <h2 class="settings-h2">Network & Internet</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Wi-Fi</h3>
+        <div class="settings-row">
+          <span>Status</span>
+          <span style="color:#10b981; font-weight:600;">Connected</span>
         </div>
+        <div class="settings-row"><span>Network</span><span>KCNX_HighSpeed_5G</span></div>
+        <div class="settings-row"><span>IPv4 address</span><span>192.168.1.105</span></div>
+        <div class="settings-row"><span>Connection</span><span>${navigator.onLine ? 'Online' : 'Offline'}</span></div>
       </div>`;
   } else if (category === 'apps') {
     const appsToShow = installedApps.filter(a => a.size > 0);
     content = `
-      <h2 style="font-size: 22px; margin-bottom: 20px; color: #333;">Apps & features</h2>
-      <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
+      <h2 class="settings-h2">Apps & features</h2>
+      <div class="settings-card" style="padding:0; overflow:hidden;">
         ${appsToShow.length === 0 ? '<div style="padding: 20px; text-align: center; color: #888;">No user-installed apps to show.</div>' : ''}
         ${appsToShow.map(app => `
           <div class="app-list-item">
             <div class="app-info">
               <img src="${app.icon}" onerror="this.src='https://img.icons8.com/color/48/application.png'">
               <div>
-                <div style="font-size: 14px; font-weight: 600; color: #000;">${app.name}</div>
+                <div style="font-size: 14px; font-weight: 600;">${app.name}</div>
                 <div style="font-size: 11px; color: #888;">${formatSize(app.size)}</div>
               </div>
             </div>
@@ -1754,30 +2134,98 @@ function renderSettingsView(winBody, category) {
           </div>
         `).join('')}
       </div>`;
+  } else if (category === 'time') {
+    content = `
+      <h2 class="settings-h2">Time & Language</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Clock</h3>
+        <div class="settings-row"><span>Use 24-hour clock</span><div class="settings-toggle ${appSettings.clock24 ? 'on' : ''}" onclick="toggleSetting('clock24')"></div></div>
+        <div class="settings-row"><span>Show seconds in taskbar</span><div class="settings-toggle ${appSettings.showSeconds ? 'on' : ''}" onclick="toggleSetting('showSeconds')"></div></div>
+        <div class="settings-row"><span>Current time</span><span>${new Date().toLocaleString()}</span></div>
+        <div class="settings-row"><span>Time zone</span><span>${Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}</span></div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Language</h3>
+        <div class="settings-row"><span>Display language</span><span>English (India)</span></div>
+        <div class="settings-row"><span>Keyboard layout</span><span>ENG / IN</span></div>
+      </div>`;
+  } else if (category === 'accessibility') {
+    content = `
+      <h2 class="settings-h2">Accessibility</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Vision</h3>
+        <div class="settings-row"><span>Reduce motion (animations)</span><div class="settings-toggle ${appSettings.reduceMotion ? 'on' : ''}" onclick="toggleSetting('reduceMotion')"></div></div>
+        <div class="settings-row"><span>Larger text</span>
+          <button class="settings-btn" onclick="setSetting('textSize', appSettings.textSize >= 16 ? 13 : 16); refreshSettings();">
+            ${appSettings.textSize >= 16 ? 'Normal text' : 'Enable large text'}
+          </button>
+        </div>
+        <div class="settings-row"><span>High contrast</span>
+          <button class="settings-btn" onclick="toggleSetting('dark');">Toggle dark theme</button>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Interaction</h3>
+        <div class="settings-row"><span>Touch & drag sensitivity</span><span>Default</span></div>
+        <div class="settings-row"><span>Snap desktop icons</span><span>Free positioning</span></div>
+      </div>`;
+  } else if (category === 'privacy') {
+    content = `
+      <h2 class="settings-h2">Privacy & Security</h2>
+      <div class="settings-card">
+        <h3 class="settings-h3">Storage & data</h3>
+        <p class="settings-desc">Remove every file stored by File Explorer and empty the Recycle Bin.</p>
+        <button class="settings-btn danger" onclick="clearAllFiles()"><i class="fas fa-trash"></i> Clear local files</button>
+      </div>
+      <div class="settings-card">
+        <h3 class="settings-h3">Reset this device</h3>
+        <p class="settings-desc">Restore all personalization options, wallpaper, accent color and icon positions to their defaults.</p>
+        <button class="settings-btn danger" onclick="resetAllSettings()"><i class="fas fa-rotate-left"></i> Reset everything</button>
+      </div>`;
   } else {
     content = `
-      <h2 style="font-size: 22px; margin-bottom: 20px; color: #333;">Windows Update</h2>
-      <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #eee; text-align: center;">
+      <h2 class="settings-h2">Windows Update</h2>
+      <div class="settings-card" style="text-align:center;">
         <i class="fas fa-check-circle" style="font-size: 40px; color: #10b981; margin-bottom: 12px;"></i>
-        <h3 style="font-size: 16px; margin-bottom: 8px; color: #333;">You're up to date</h3>
+        <h3 class="settings-h3">You're up to date</h3>
+        <p class="settings-desc">Last checked: today, ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
       </div>`;
   }
 
   winBody.innerHTML = `
-    <div style="display: flex; height: 100%; font-family: 'Segoe UI', sans-serif; background: #fce4ec;">
+    <div class="settings-layout">
       ${sidebar}
-      <div style="flex: 1; padding: 24px; overflow-y: auto; background: #fff; border-radius: 8px 0 0 8px; margin: 10px 10px 10px 0;">
-        ${content}
-      </div>
+      <div class="settings-main">${content}</div>
     </div>
   `;
+}
+
+/* Settings utility actions */
+function clearAllFiles() {
+  localStorage.removeItem('kcnx_files');
+  localStorage.removeItem('kcnx_recyclebin');
+  showToast('Data cleared', 'Local files and Recycle Bin have been emptied.', 'https://img.icons8.com/color/48/recycle-bin.png');
+}
+function resetAllSettings() {
+  appSettings = Object.assign({}, DEFAULT_SETTINGS);
+  persistSettings();
+  applySettings();
+  localStorage.removeItem('kcnx_desktop_positions');
+  layoutDesktopIcons();
+  refreshSettings();
+  showToast('Settings reset', 'All personalization options restored to defaults.', 'https://img.icons8.com/color/48/settings.ico');
+}
+function resetDesktopIcons() {
+  localStorage.removeItem('kcnx_desktop_positions');
+  layoutDesktopIcons();
+  showToast('Icons reset', 'Desktop icons restored to their default positions.', 'https://img.icons8.com/color/48/windows-11.png');
 }
 
 /* STORE LOGIC */
 function renderStore(winBody, category = 'home') {
   winBody.style.padding = '0';
   winBody.style.overflow = 'hidden';
-  
+
   let sidebarHtml = `
     <div class="store-sidebar">
       <div class="store-nav-btn ${category === 'home' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'home')" title="Home"><i class="fas fa-home"></i></div>
@@ -1789,7 +2237,7 @@ function renderStore(winBody, category = 'home') {
   `;
 
   let contentHtml = '';
-  
+
   if (category === 'library') {
     contentHtml = `<div class="store-title">Library</div><div class="store-grid">`;
     installedApps.filter(a => a.size > 0).forEach(app => {
@@ -1801,9 +2249,9 @@ function renderStore(winBody, category = 'home') {
     if (category !== 'home') {
       filteredApps = APP_CATALOG.filter(a => a.category === category);
     } else {
-      filteredApps = APP_CATALOG.slice(0, 12); 
+      filteredApps = APP_CATALOG.slice(0, 12);
     }
-    
+
     const title = category === 'home' ? 'Top Free Apps' : category === 'apps' ? 'Apps' : category === 'gaming' ? 'Gaming' : 'Movies & TV';
     contentHtml = `<div class="store-title">${title}</div><div class="store-grid">`;
     filteredApps.forEach(app => {
@@ -1825,7 +2273,7 @@ function renderStore(winBody, category = 'home') {
 function createStoreCard(app, isLibrary) {
   const isInstalled = installedApps.some(a => a.id === app.id);
   const installData = activeInstalls[app.id];
-  
+
   let btnHtml = '';
   if (installData) {
     const isPaused = installData.paused;
@@ -1886,7 +2334,7 @@ function runInstallLoop(appId) {
   if (!app || !data) return;
 
   const totalSize = app.size;
-  const speed = Math.random() * 20 + 10; 
+  const speed = Math.random() * 20 + 10;
   const intervalMs = 100;
   const mbPerTick = (speed * intervalMs) / 1000;
 
@@ -1901,13 +2349,13 @@ function runInstallLoop(appId) {
       data.downloaded = totalSize;
       clearInterval(data.timer);
       delete activeInstalls[appId];
-      
+
       saveInstalledApp(app);
       installedApps.push(app);
-      
+
       showToast('Installation Complete', `${app.name} installed successfully.`, app.icon);
       renderStartMenu();
-      
+
       const activeStoreWin = openWindows['store'];
       if (activeStoreWin) renderStore(activeStoreWin.el.querySelector('.window-body'), 'home');
     } else {
@@ -1947,7 +2395,7 @@ function uninstallApp(appId) {
   removeInstalledApp(appId);
   installedApps = installedApps.filter(a => a.id !== appId);
   showToast('App Uninstalled', `${app.name} has been removed.`, app.icon);
-  
+
   renderStartMenu();
   if (openWindows['store']) renderStore(openWindows['store'].el.querySelector('.window-body'), 'home');
   if (openWindows['settings']) renderSettingsView(openWindows['settings'].el.querySelector('.window-body'), 'apps');
@@ -2044,7 +2492,38 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* DESKTOP ICON SELECTION & HANDLERS */
+/* ============================================================
+   DESKTOP ICON SELECTION · DRAG · PERSISTED POSITIONS
+   ============================================================ */
+const desktopSurface = document.getElementById('desktopSurface');
+const DESKTOP_POS_KEY = 'kcnx_desktop_positions';
+
+function getDesktopPositions() {
+  try { return JSON.parse(localStorage.getItem(DESKTOP_POS_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function saveDesktopPositions(pos) {
+  try { localStorage.setItem(DESKTOP_POS_KEY, JSON.stringify(pos)); } catch (e) {}
+}
+
+function layoutDesktopIcons() {
+  const positions = getDesktopPositions();
+  const icons = Array.from(document.querySelectorAll('.desktop-icon'));
+  const maxW = desktopSurface.clientWidth || window.innerWidth;
+  const maxH = desktopSurface.clientHeight || (window.innerHeight - 60);
+  icons.forEach((icon, i) => {
+    const saved = positions[icon.dataset.app];
+    const iconW = icon.offsetWidth || 56;
+    const iconH = icon.offsetHeight || 74;
+    let x = saved ? saved.x : 12;
+    let y = saved ? saved.y : (12 + i * (iconH + 12));
+    x = Math.max(0, Math.min(x, maxW - iconW));
+    y = Math.max(0, Math.min(y, maxH - iconH));
+    icon.style.left = x + 'px';
+    icon.style.top = y + 'px';
+  });
+}
+
 function selectIcon(icon) {
   document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
   icon.classList.add('selected');
@@ -2055,27 +2534,92 @@ function deselectAllIcons() {
 
 let iconTapCount = 0;
 let iconTapTimer = null;
+let lastIconTapped = null;
 
-document.querySelectorAll('.desktop-icon').forEach(icon => {
+function handleIconTap(icon) {
+  if (lastIconTapped !== icon) {
+    clearTimeout(iconTapTimer);
+    iconTapCount = 0;
+  }
+  lastIconTapped = icon;
+  iconTapCount++;
+  clearTimeout(iconTapTimer);
+
+  if (iconTapCount === 1) {
+    iconTapTimer = setTimeout(() => { selectIcon(icon); iconTapCount = 0; }, 320);
+  } else if (iconTapCount === 2) {
+    iconTapTimer = setTimeout(() => {
+      selectIcon(icon);
+      openApp(icon.dataset.app);
+      iconTapCount = 0;
+    }, 320);
+  } else {
+    clearTimeout(iconTapTimer);
+    iconTapCount = 0;
+    const rect = icon.getBoundingClientRect();
+    showIconContextMenu(rect.left + rect.width / 2, rect.bottom + 4, icon.dataset.app);
+  }
+}
+
+function makeIconDraggable(icon) {
+  let dragging = false;
+  let moved = false;
+  let startX = 0, startY = 0, originLeft = 0, originTop = 0;
+
   icon.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.stopPropagation();
-    iconTapCount++;
-    clearTimeout(iconTapTimer);
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    originLeft = parseFloat(icon.style.left) || 0;
+    originTop = parseFloat(icon.style.top) || 0;
+    try { icon.setPointerCapture(e.pointerId); } catch (err) {}
+    icon.classList.add('dragging');
+  });
 
-    if (iconTapCount === 1) {
-      iconTapTimer = setTimeout(() => { selectIcon(icon); iconTapCount = 0; }, 320);
-    } else if (iconTapCount === 2) {
-      iconTapTimer = setTimeout(() => { selectIcon(icon); openApp(icon.dataset.app); iconTapCount = 0; }, 320);
-    } else if (iconTapCount >= 3) {
-      clearTimeout(iconTapTimer);
-      iconTapCount = 0;
-      const rect = icon.getBoundingClientRect();
-      showIconContextMenu(rect.left + rect.width / 2, rect.bottom + 4, icon.dataset.app);
+  icon.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) moved = true;
+    if (!moved) return;
+    e.preventDefault();
+    const maxX = desktopSurface.clientWidth - icon.offsetWidth;
+    const maxY = desktopSurface.clientHeight - icon.offsetHeight;
+    const nx = Math.max(0, Math.min(originLeft + dx, maxX));
+    const ny = Math.max(0, Math.min(originTop + dy, maxY));
+    icon.style.left = nx + 'px';
+    icon.style.top = ny + 'px';
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    icon.classList.remove('dragging');
+    try { icon.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (moved) {
+      const positions = getDesktopPositions();
+      positions[icon.dataset.app] = {
+        x: parseFloat(icon.style.left) || 0,
+        y: parseFloat(icon.style.top) || 0
+      };
+      saveDesktopPositions(positions);
+    } else {
+      handleIconTap(icon);
     }
+  }
+
+  icon.addEventListener('pointerup', endDrag);
+  icon.addEventListener('pointercancel', (e) => {
+    dragging = false;
+    icon.classList.remove('dragging');
+    try { icon.releasePointerCapture(e.pointerId); } catch (err) {}
   });
 
   icon.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
     selectIcon(icon);
     openApp(icon.dataset.app);
   });
@@ -2086,9 +2630,16 @@ document.querySelectorAll('.desktop-icon').forEach(icon => {
     selectIcon(icon);
     showIconContextMenu(e.clientX, e.clientY, icon.dataset.app);
   });
-});
+}
 
-const desktopSurface = document.getElementById('desktopSurface');
+function initDesktopIcons() {
+  document.querySelectorAll('.desktop-icon').forEach(makeIconDraggable);
+  layoutDesktopIcons();
+}
+
+window.addEventListener('resize', () => {
+  layoutDesktopIcons();
+});
 
 desktopSurface.addEventListener('contextmenu', (e) => {
   e.preventDefault();
@@ -2202,7 +2753,7 @@ document.querySelectorAll('.tray-item, .tray-clock').forEach(item => {
       return;
     } else if (type === 'sound') {
       flyoutTitle.textContent = 'Sound';
-      flyoutContent.innerHTML = '<div class="flyout-row"><span>Volume</span><span id="volText">75%</span></div>';
+      flyoutContent.innerHTML = `<div class="flyout-row"><span>Volume</span><span>${appSettings.muted ? 'Muted' : appSettings.volume + '%'}</span></div>`;
     } else {
       flyoutTitle.textContent = 'System Status';
       flyoutContent.innerHTML = '<div class="flyout-row"><span>All systems operational</span></div>';
@@ -2238,20 +2789,31 @@ document.getElementById('startApps').addEventListener('click', (e) => {
 /* CLOCK */
 function updateClock() {
   const now = new Date();
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  const day = String(now.getDate()).padStart(2, '0');
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const year = now.getFullYear();
-  document.getElementById('trayTime').textContent = time;
-  document.getElementById('trayDate').textContent = `${day}-${month}-${year}`;
+  const opts = { hour: '2-digit', minute: '2-digit', hour12: !appSettings.clock24 };
+  if (appSettings.showSeconds) opts.second = '2-digit';
+  const timeEl = document.getElementById('trayTime');
+  const dateEl = document.getElementById('trayDate');
+  if (timeEl) timeEl.textContent = now.toLocaleTimeString([], opts);
+  if (dateEl) {
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    dateEl.textContent = `${day}-${month}-${year}`;
+  }
 }
 setInterval(updateClock, 1000);
 updateClock();
+
+/* BOOT */
+loadSettings();
+applySettings();
+initDesktopIcons();
 
 window.addEventListener('load', () => {
   setTimeout(() => {
     document.getElementById('loading-screen').classList.add('hidden');
     const startupSound = new Audio('https://files.catbox.moe/a6tds4.mp3');
+    startupSound.volume = appSettings.muted ? 0 : appSettings.volume / 100;
     startupSound.play().catch(e => console.log('Audio playback blocked:', e));
     if (!isFullscreen()) {
       const hint = document.getElementById('fs-hint');
@@ -2260,6 +2822,7 @@ window.addEventListener('load', () => {
         setTimeout(hideFsHint, 7000);
       }
     }
+    layoutDesktopIcons();
   }, 1800);
 });
 
