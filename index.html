@@ -242,10 +242,10 @@
       transition: background 0.12s;
     }
     .weather-widget:hover { background: var(--tray-hover); }
-    .weather-widget img { width: 20px; height: 20px; object-fit: contain; }
+    .weather-widget img { width: 24px; height: 24px; object-fit: contain; }
     .weather-info { display: flex; flex-direction: column; color: #000; line-height: 1.15; }
-    .weather-temp { font-size: 11px; font-weight: 600; }
-    .weather-desc { font-size: 9.5px; opacity: 0.75; }
+    .weather-temp { font-size: 12px; font-weight: 600; }
+    .weather-desc { font-size: 10px; opacity: 0.75; }
 
     .taskbar-center { display: flex; align-items: center; gap: 3px; height: 100%; }
 
@@ -263,14 +263,94 @@
     .taskbar-icon:hover { background: rgba(0,0,0,0.06); }
     .taskbar-icon:active { transform: scale(0.88); }
 
-    .taskbar-icon.active-app::after {
+    /* --- ACTIVE/RUNNING APP INDICATOR --- */
+    .taskbar-icon.running-app::after {
       content: '';
       position: absolute;
-      bottom: 1px; left: 50%;
+      bottom: 2px; left: 50%;
       transform: translateX(-50%);
       width: 14px; height: 3px;
-      background: var(--accent);
+      background: #0078D7;
       border-radius: 2px;
+    }
+
+    /* --- TASKBAR SEARCH BAR --- */
+    .taskbar-search-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-left: 10px;
+      margin-right: 4px;
+    }
+    .taskbar-search-bar {
+      width: 240px;
+      height: 32px;
+      background: #ffffff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.05);
+      cursor: text;
+      transition: box-shadow 0.2s, background 0.2s;
+    }
+    .taskbar-search-bar:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.1);
+    }
+    .taskbar-search-bar i {
+      color: #555;
+      font-size: 13px;
+      margin-right: 10px;
+    }
+    .search-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      color: inherit;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .search-input::placeholder {
+      color: #555;
+    }
+    
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0,0,0,0.05);
+      padding: 16px;
+      display: none;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      pointer-events: auto;
+      z-index: 500;
+    }
+    .search-dropdown.open {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .search-dropdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 12px;
+      margin-top: 10px;
+    }
+    .search-dropdown-empty {
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      padding: 20px 0;
     }
 
     .taskbar-tray {
@@ -297,6 +377,7 @@
       filter: brightness(0);
       pointer-events: none;
     }
+    .tray-item i { pointer-events: none; }
 
     .lang-stacked {
       display: flex; flex-direction: column; align-items: center;
@@ -501,6 +582,7 @@
       line-height: 1.5;
       -webkit-overflow-scrolling: touch;
       background: #ffffff;
+      position: relative;
     }
 
     .explorer-layout { display: flex; gap: 0; height: 100%; color: #333; }
@@ -535,7 +617,7 @@
     .terminal-input-line { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
     .terminal-input-line input { background: transparent; border: none; outline: none; color: #cccccc; font-family: inherit; font-size: 12px; flex: 1; caret-color: #4cc2ff; cursor: text; }
 
-    .notepad-menubar { display: flex; gap: 2px; padding: 5px 10px; border-bottom: 1px solid #e0e0e0; flex-shrink: 0; background: #f9f9f9; }
+    .notepad-menubar { display: flex; gap: 2px; padding: 5px 10px; border-bottom: 1px solid #e0e0e0; flex-shrink: 0; background: #f9f9f9; position: relative; z-index: 100; }
     .notepad-menubar span { font-size: 11.5px; padding: 3px 9px; border-radius: 4px; cursor: pointer; color: #555; }
     .notepad-menubar span:hover { background: rgba(0,0,0,0.05); color: #000; }
     .notepad-textarea { flex: 1; background: #fff; border: none; outline: none; resize: none; padding: 12px; color: #000; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.6; cursor: text; }
@@ -810,6 +892,14 @@
     body.dark .toast-msg { color: #bbb; }
     body.dark .weather-widget-window,
     body.dark .weather-widget-header { background: #2b2b2b; color: #eee; border-color: #111; }
+    
+    /* Search bar dark mode */
+    body.dark .taskbar-search-bar { background: #2b2b2b; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255,255,255,0.1); }
+    body.dark .taskbar-search-bar i, body.dark .taskbar-search-bar span { color: #ccc; }
+    body.dark .search-input::placeholder { color: #ccc; }
+    body.dark .search-dropdown { background: #2b2b2b; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255,255,255,0.1); }
+    body.dark .search-dropdown-header { color: #eaeaea; }
+    body.dark .search-dropdown-empty { color: #999; }
 
     body.no-transparency .taskbar,
     body.no-transparency .start-menu,
@@ -828,8 +918,8 @@
       .window { width: 96vw; height: 78vh; }
       .explorer-nav { width: 140px; }
       .weather-widget { left: 4px; gap: 4px; padding: 0 4px; }
-      .weather-widget img { width: 17px; height: 17px; }
-      .weather-temp { font-size: 10.5px; }
+      .weather-widget img { width: 20px; height: 20px; }
+      .weather-temp { font-size: 11px; }
       .weather-desc { display: none; }
       .tray-item { padding: 0 3px; height: 28px; gap: 2px; }
       .tray-item img { width: 13px; height: 13px; }
@@ -837,6 +927,10 @@
       .tray-clock { padding: 0 6px; height: 32px; }
       .tray-clock span { font-size: 9.5px; }
       .store-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .taskbar-search-bar { width: 180px; }
+      .taskbar-search-bar span { display: none; }
+      .taskbar-search-bar { justify-content: center; padding: 0; width: 38px; border-radius: 50%; }
+      .taskbar-search-bar i { margin: 0; }
     }
 
     @media (max-width: 480px) {
@@ -894,6 +988,7 @@
       .desktop-icon { width: 52px; padding: 4px 3px; }
       .desktop-icon img { width: 30px; height: 30px; }
       .desktop-icon span { font-size: 9px; }
+      .taskbar-search-bar { width: 140px; }
     }
 
     @media (orientation: landscape) and (max-height: 400px) {
@@ -974,10 +1069,10 @@
 
   <div class="taskbar" id="taskbar">
     <div class="weather-widget" onclick="openWeatherWidget()">
-      <img src="https://img.icons8.com/color/48/sun.png" alt="Weather">
+      <img src="https://img.icons8.com/color/48/partly-cloudy-day.png" alt="Weather">
       <div class="weather-info">
-        <span class="weather-temp">32°C</span>
-        <span class="weather-desc">Sunny</span>
+        <span class="weather-temp">18°C</span>
+        <span class="weather-desc">Mostly sunny</span>
       </div>
     </div>
 
@@ -986,6 +1081,12 @@
     <div class="taskbar-tray">
       <div class="tray-item" data-tray="up" title="Show hidden icons">
         <img src="https://img.icons8.com/metro/26/chevron-up.png" alt="chevron-up"/>
+      </div>
+      <div class="tray-item" data-tray="security" title="Windows Security">
+        <i class="fas fa-shield-halved" style="color: #0067c0; font-size: 14px; margin-right: 2px;"></i>
+      </div>
+      <div class="tray-item" data-tray="onedrive" title="OneDrive">
+        <img src="https://img.icons8.com/color/48/onedrive.png" alt="onedrive"/>
       </div>
       <div class="tray-item" data-tray="lang" title="Language">
         <div class="lang-stacked">
@@ -1075,7 +1176,6 @@
     if (link) link.setAttribute('href', URL.createObjectURL(blob));
   } catch (e) { /* manifest unsupported — ignore */ }
 
-  /* Optional service worker (only works when served from a real file) */
   try {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const swCode = "self.addEventListener('fetch', function(e){});";
@@ -1238,6 +1338,7 @@ dbRequest.onsuccess = (e) => {
     buildUI();
     renderStartMenu();
     loadBackground();
+    initDesktopIcons();
   });
 };
 
@@ -1325,7 +1426,6 @@ function loadInstalledApps(callback) {
   const req = store.getAll();
   req.onsuccess = () => {
     let loaded = req.result || [];
-    /* Dev C++ was removed from this build — purge it if it exists */
     if (loaded.some(a => a.id === 'devcpp')) {
       loaded = loaded.filter(a => a.id !== 'devcpp');
       try {
@@ -1375,12 +1475,7 @@ function formatSize(mb) {
 /* UI BUILD */
 function buildUI() {
   const TASKBAR_KEYS = [
-    { key: 'start',   img: 'https://img.icons8.com/color/48/windows-11.png',  label: 'Start' },
-    { key: 'taskview',img: `${IMG}/taskview.png`,     label: 'Task View' },
-    { key: 'edge',    img: `${IMG}/edge.png`,         label: 'Edge' },
-    { key: 'store',   img: `${IMG}/store.ico`,        label: 'Store' },
-    { key: 'explorer',img: `${IMG}/explorer.png`,     label: 'File Explorer' },
-    { key: 'netflix', img: 'https://img.icons8.com/color/48/netflix.png', label: 'Netflix' }
+    { key: 'start',   img: 'https://img.icons8.com/color/48/windows-11.png',  label: 'Start' }
   ];
 
   let taskbarHTML = '';
@@ -1390,7 +1485,40 @@ function buildUI() {
         <img src="${item.img}" alt="${item.label}" draggable="false">
       </div>`;
   });
+
+  // Insert Search Bar
+  taskbarHTML += `
+    <div class="taskbar-search-container">
+      <div id="desktopSearchBar" class="taskbar-search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search" class="search-input">
+      </div>
+      <div id="searchDropdown" class="search-dropdown">
+        <div class="search-dropdown-header">
+          <span>Recent searches</span>
+        </div>
+        <div id="searchResults" class="search-dropdown-empty">No recent searches</div>
+      </div>
+    </div>
+  `;
+
+  const restKeys = [
+    { key: 'taskview',img: `${IMG}/taskview.png`,     label: 'Task View' },
+    { key: 'edge',    img: `${IMG}/edge.png`,         label: 'Edge' },
+    { key: 'explorer',img: `${IMG}/explorer.png`,     label: 'File Explorer' },
+    { key: 'netflix', img: 'https://img.icons8.com/color/48/netflix.png', label: 'Netflix' },
+    { key: 'store',   img: `${IMG}/store.ico`,        label: 'Store' }
+  ];
+
+  restKeys.forEach(item => {
+    taskbarHTML += `
+      <div class="taskbar-icon" data-app="${item.key}" title="${item.label}">
+        <img src="${item.img}" alt="${item.label}" draggable="false">
+      </div>`;
+  });
+
   document.getElementById('taskbarCenter').innerHTML = taskbarHTML;
+  initSearchBar();
 }
 
 function ensureTaskbarIcon(key) {
@@ -1414,7 +1542,11 @@ function ensureTaskbarIcon(key) {
 }
 
 function removeTaskbarIcon(key) {
-  if (PERMANENT_TASKBAR_KEYS.includes(key)) return;
+  if (PERMANENT_TASKBAR_KEYS.includes(key)) {
+    const icon = document.querySelector(`.taskbar-icon[data-app="${key}"]`);
+    if (icon) icon.classList.remove('running-app');
+    return;
+  }
   const center = document.getElementById('taskbarCenter');
   if (!center) return;
   const existing = center.querySelector(`.taskbar-icon[data-app="${key}"]`);
@@ -1467,7 +1599,7 @@ function focusWindow(key) {
 
   if (winObj.el.classList.contains('open')) {
     document.querySelectorAll('.taskbar-icon').forEach(el => {
-      if (el.dataset.app === key) el.classList.add('active-app');
+      if (el.dataset.app === key) el.classList.add('running-app');
     });
   }
 }
@@ -1495,11 +1627,15 @@ function applyRestoredState(winEl) {
   winEl.style.border = '';
 }
 
-function openApp(key) {
+function openApp(key, content = '') {
   const app = ALL_APPS_MAP[key];
   if (!app) return;
 
   ensureTaskbarIcon(key);
+  document.getElementById('desktop').classList.remove('blurred');
+
+  const tbIcon = document.querySelector(`.taskbar-icon[data-app="${key}"]`);
+  if (tbIcon) tbIcon.classList.add('running-app');
 
   if (app.directOpen && app.url) {
     try {
@@ -1520,6 +1656,11 @@ function openApp(key) {
     focusWindow(key);
     document.getElementById('startMenu').classList.remove('open');
     closeFlyout();
+    
+    if (key === 'notepad' && content) {
+      const textarea = winObj.el.querySelector('.notepad-textarea');
+      if (textarea) textarea.value = content;
+    }
     return;
   }
 
@@ -1592,9 +1733,12 @@ function openApp(key) {
     winBody.innerHTML = `
       <div style="display:flex;flex-direction:column;height:100%;">
         <div class="notepad-menubar">
-          <span>File</span><span>Edit</span><span>View</span><span>Help</span>
+          <span onclick="toggleNotepadMenu(event, 'File')">File</span>
+          <span onclick="toggleNotepadMenu(event, 'Edit')">Edit</span>
+          <span onclick="toggleNotepadMenu(event, 'View')">View</span>
+          <span onclick="toggleNotepadMenu(event, 'Help')">Help</span>
         </div>
-        <textarea class="notepad-textarea" placeholder="Type something..."></textarea>
+        <textarea class="notepad-textarea" placeholder="Type something...">${content || ''}</textarea>
       </div>`;
   } else if (key === 'settings') {
     winBody.style.padding = '0';
@@ -1610,6 +1754,7 @@ function openApp(key) {
           `).join('')}
         </div>
       </div>`;
+    initCalculator(winBody);
   } else if (key === 'edge') {
     winBody.style.padding = '0';
     winBody.style.overflow = 'hidden';
@@ -1647,8 +1792,6 @@ function minimizeApp(key) {
   const winObj = openWindows[key];
   if (winObj) {
     winObj.el.classList.remove('open');
-    const tbIcon = document.querySelector(`.taskbar-icon[data-app="${key}"]`);
-    if (tbIcon) tbIcon.classList.remove('active-app');
   }
 }
 
@@ -1662,7 +1805,8 @@ function closeApp(key) {
       removeTaskbarIcon(key);
     }, 200);
     const tbIcon = document.querySelector(`.taskbar-icon[data-app="${key}"]`);
-    if (tbIcon) tbIcon.classList.remove('active-app');
+    if (tbIcon && !PERMANENT_TASKBAR_KEYS.includes(key)) tbIcon.classList.remove('running-app');
+    if (tbIcon && PERMANENT_TASKBAR_KEYS.includes(key)) tbIcon.classList.remove('running-app');
   }
 }
 
@@ -1709,6 +1853,8 @@ function initWindowDrag(winEl, header, winObj) {
 
 /* FILE EXPLORER WITH INSERT & RECYCLE BIN MANAGEMENT */
 function renderExplorer(winBody, currentFolder = 'Desktop') {
+  winBody.dataset.folder = currentFolder;
+  
   const navItems = [
     { name: 'Desktop', icon: 'fas fa-desktop' },
     { name: 'Downloads', icon: 'fas fa-download' },
@@ -1792,10 +1938,10 @@ function renderExplorer(winBody, currentFolder = 'Desktop') {
 
     folderFiles.forEach((file, idx) => {
       contentHtml += `
-        <div class="explorer-folder" title="${file.name}">
+        <div class="explorer-folder" title="${file.name}" ondblclick="openFile('${file.id}')">
           <img src="${getFileIcon(file.name)}" alt="">
           <span>${file.name}</span>
-          <button class="explorer-btn" style="font-size:9px; padding:2px 4px; margin-top:4px; color:#d9534f;" onclick="deleteFile('${file.id}')">Delete</button>
+          <button class="explorer-btn" style="font-size:9px; padding:2px 4px; margin-top:4px; color:#d9534f;" onclick="event.stopPropagation(); deleteFile('${file.id}')">Delete</button>
         </div>`;
     });
     contentHtml += `</div>`;
@@ -1837,22 +1983,46 @@ function handleFileUpload(e, currentFolder) {
     date: new Date().toLocaleDateString()
   };
 
-  const files = getStoredFiles();
-  files.push(newFile);
-  saveStoredFiles(files);
-
-  showToast('File Uploaded', `${file.name} processing complete → Routed to ${targetFolder}`, getFileIcon(file.name));
-
-  const winBody = e.target.closest('.window-body');
-  if (winBody) renderExplorer(winBody, currentFolder);
+  if (file.name.endsWith('.txt')) {
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      newFile.content = evt.target.result;
+      const files = getStoredFiles();
+      files.push(newFile);
+      saveStoredFiles(files);
+      showToast('File Uploaded', `${file.name} processing complete → Routed to ${targetFolder}`, getFileIcon(file.name));
+      const winBody = e.target.closest('.window-body');
+      if (winBody) renderExplorer(winBody, currentFolder);
+    };
+    reader.readAsText(file);
+  } else {
+    const files = getStoredFiles();
+    files.push(newFile);
+    saveStoredFiles(files);
+    showToast('File Uploaded', `${file.name} processing complete → Routed to ${targetFolder}`, getFileIcon(file.name));
+    const winBody = e.target.closest('.window-body');
+    if (winBody) renderExplorer(winBody, currentFolder);
+  }
 }
 
-function switchExplorerFolder(btn, folderName) {
+window.openFile = function(fileId) {
+  const files = getStoredFiles();
+  const file = files.find(f => f.id === fileId);
+  if (!file) return;
+
+  if (file.name.endsWith('.txt')) {
+    openApp('notepad', file.content || '');
+  } else {
+    showToast('Cannot Open', 'This file type is not supported for viewing.', 'https://img.icons8.com/color/48/windows-11.png');
+  }
+}
+
+window.switchExplorerFolder = function(btn, folderName) {
   const winBody = btn.closest('.window-body');
   if (winBody) renderExplorer(winBody, folderName);
 }
 
-function deleteFile(fileId) {
+window.deleteFile = function(fileId) {
   let files = getStoredFiles();
   const fileToDelete = files.find(f => f.id === fileId);
   if (!fileToDelete) return;
@@ -1873,7 +2043,7 @@ function deleteFile(fileId) {
   }
 }
 
-function restoreFile(binIdx) {
+window.restoreFile = function(binIdx) {
   let bin = getRecycleBinFiles();
   const file = bin[binIdx];
   if (!file) return;
@@ -1894,7 +2064,7 @@ function restoreFile(binIdx) {
   }
 }
 
-function emptyRecycleBin() {
+window.emptyRecycleBin = function() {
   saveRecycleBinFiles([]);
   showToast('Recycle Bin Emptied', 'All items deleted permanently.', 'https://img.icons8.com/color/48/recycle-bin.png');
 
@@ -1904,6 +2074,95 @@ function emptyRecycleBin() {
     renderExplorer(winBody, 'Recycle Bin');
   }
 }
+
+/* NOTEPAD LOGIC */
+window.toggleNotepadMenu = function(e, type) {
+  e.stopPropagation();
+  const menu = document.getElementById('contextMenu');
+  let html = '';
+  if (type === 'File') {
+    html = `
+      <div class="context-item" onclick="notepadNew()"><i class="fas fa-file"></i> New</div>
+      <div class="context-item" onclick="notepadOpen()"><i class="fas fa-folder-open"></i> Open</div>
+      <div class="context-item" onclick="notepadSave()"><i class="fas fa-save"></i> Save</div>
+    `;
+  } else if (type === 'Edit') {
+    html = `
+      <div class="context-item" onclick="notepadCut()"><i class="fas fa-cut"></i> Cut</div>
+      <div class="context-item" onclick="notepadCopy()"><i class="fas fa-copy"></i> Copy</div>
+      <div class="context-item" onclick="notepadPaste()"><i class="fas fa-paste"></i> Paste</div>
+    `;
+  } else if (type === 'View') {
+    html = `
+      <div class="context-item" onclick="notepadWrap()"><i class="fas fa-text-width"></i> Word Wrap</div>
+    `;
+  } else if (type === 'Help') {
+    html = `
+      <div class="context-item" onclick="alert('Notepad - KCNX OS')"><i class="fas fa-info-circle"></i> About Notepad</div>
+    `;
+  }
+  menu.innerHTML = html;
+  menu.style.display = 'block';
+  const rect = e.target.getBoundingClientRect();
+  menu.style.left = `${rect.left}px`;
+  menu.style.top = `${rect.bottom}px`;
+  window.activeNotepad = e.target.closest('.window').querySelector('.notepad-textarea');
+};
+
+window.notepadNew = function() { 
+  if (window.activeNotepad) window.activeNotepad.value = ''; 
+  document.getElementById('contextMenu').style.display = 'none'; 
+};
+window.notepadSave = function() {
+  if (!window.activeNotepad) return;
+  const blob = new Blob([window.activeNotepad.value], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'untitled.txt';
+  a.click();
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.notepadOpen = function() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.txt';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      if (window.activeNotepad) window.activeNotepad.value = evt.target.result;
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.notepadCut = function() {
+  if (window.activeNotepad) {
+    document.execCommand('cut');
+  }
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.notepadCopy = function() {
+  if (window.activeNotepad) {
+    document.execCommand('copy');
+  }
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.notepadPaste = function() {
+  if (window.activeNotepad) {
+    document.execCommand('paste');
+  }
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.notepadWrap = function() {
+  if (window.activeNotepad) {
+    window.activeNotepad.style.whiteSpace = window.activeNotepad.style.whiteSpace === 'pre' ? 'pre-wrap' : 'pre';
+    window.activeNotepad.style.overflowWrap = window.activeNotepad.style.whiteSpace === 'pre-wrap' ? 'break-word' : 'normal';
+  }
+  document.getElementById('contextMenu').style.display = 'none';
+};
 
 /* TERMINAL CLI EXECUTION */
 function initTerminal(key) {
@@ -1980,7 +2239,7 @@ function initTerminal(key) {
 }
 
 /* ============================================================
-   SETTINGS VIEW (expanded)
+   SETTINGS VIEW
    ============================================================ */
 function renderSettingsView(winBody, category) {
   currentSettingsCategory = category || 'system';
@@ -2014,9 +2273,10 @@ function renderSettingsView(winBody, category) {
       <h2 class="settings-h2">System</h2>
       <div class="settings-card">
         <h3 class="settings-h3">Device specifications</h3>
-        <div class="settings-row"><span>Device name</span><span>KCNX-CLIENT-01</span></div>
-        <div class="settings-row"><span>Processor</span><span>Intel Core i7-6700 @ 3.40GHz</span></div>
-        <div class="settings-row"><span>Installed RAM</span><span>8.00 GB</span></div>
+        <div class="settings-row"><span>Device name</span><span>Client Workspace PC</span></div>
+        <div class="settings-row"><span>Graphics</span><span>Nvidia GeForce RTX 5090™</span></div>
+        <div class="settings-row"><span>Processor</span><span>AMD EPYC @ 9.60GHz</span></div>
+        <div class="settings-row"><span>Installed RAM</span><span>2.00 TB</span></div>
         <div class="settings-row"><span>System type</span><span>64-bit OS, x64-based processor</span></div>
         <div class="settings-row"><span>Edition</span><span>Windows 11 Pro (Web Edition)</span></div>
         <div class="settings-row"><span>Version</span><span>23H2 · Build 22631.3155</span></div>
@@ -2111,7 +2371,7 @@ function renderSettingsView(winBody, category) {
           <span>Status</span>
           <span style="color:#10b981; font-weight:600;">Connected</span>
         </div>
-        <div class="settings-row"><span>Network</span><span>KCNX_HighSpeed_5G</span></div>
+        <div class="settings-row"><span>Network</span><span>Jio 5G</span></div>
         <div class="settings-row"><span>IPv4 address</span><span>192.168.1.105</span></div>
         <div class="settings-row"><span>Connection</span><span>${navigator.onLine ? 'Online' : 'Offline'}</span></div>
       </div>`;
@@ -2185,655 +2445,495 @@ function renderSettingsView(winBody, category) {
   } else {
     content = `
       <h2 class="settings-h2">Windows Update</h2>
-      <div class="settings-card" style="text-align:center;">
-        <i class="fas fa-check-circle" style="font-size: 40px; color: #10b981; margin-bottom: 12px;"></i>
-        <h3 class="settings-h3">You're up to date</h3>
-        <p class="settings-desc">Last checked: today, ${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+      <div class="settings-card">
+        <h3 class="settings-h3">Check for updates</h3>
+        <p class="settings-desc">You're up to date.</p>
+        <button class="settings-btn" onclick="showToast('Windows Update', 'Your device is up to date.', 'https://img.icons8.com/color/48/windows-11.png')"><i class="fas fa-sync"></i> Check for updates</button>
       </div>`;
   }
 
-  winBody.innerHTML = `
-    <div class="settings-layout">
-      ${sidebar}
-      <div class="settings-main">${content}</div>
-    </div>
-  `;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'settings-layout';
+  wrapper.innerHTML = sidebar + `<div class="settings-main">${content}</div>`;
+  
+  winBody.innerHTML = '';
+  winBody.appendChild(wrapper);
 }
 
-/* Settings utility actions */
-function clearAllFiles() {
-  localStorage.removeItem('kcnx_files');
-  localStorage.removeItem('kcnx_recyclebin');
-  showToast('Data cleared', 'Local files and Recycle Bin have been emptied.', 'https://img.icons8.com/color/48/recycle-bin.png');
-}
-function resetAllSettings() {
+window.clearAllFiles = function() {
+  saveStoredFiles([]);
+  saveRecycleBinFiles([]);
+  showToast('Storage', 'All local files cleared.', 'https://img.icons8.com/color/48/recycle-bin.png');
+  refreshSettings();
+};
+window.resetAllSettings = function() {
   appSettings = Object.assign({}, DEFAULT_SETTINGS);
   persistSettings();
   applySettings();
-  localStorage.removeItem('kcnx_desktop_positions');
-  layoutDesktopIcons();
   refreshSettings();
-  showToast('Settings reset', 'All personalization options restored to defaults.', 'https://img.icons8.com/color/48/settings.ico');
-}
-function resetDesktopIcons() {
-  localStorage.removeItem('kcnx_desktop_positions');
-  layoutDesktopIcons();
-  showToast('Icons reset', 'Desktop icons restored to their default positions.', 'https://img.icons8.com/color/48/windows-11.png');
-}
+  showToast('System', 'Settings reset to default.', 'https://img.icons8.com/color/48/windows-11.png');
+};
+window.resetDesktopIcons = function() {
+  const icons = document.querySelectorAll('.desktop-icon');
+  if (icons.length > 0) { icons[0].style.top = '15px'; icons[0].style.left = '15px'; }
+  if (icons.length > 1) { icons[1].style.top = '95px'; icons[1].style.left = '15px'; }
+};
 
-/* STORE LOGIC */
-function renderStore(winBody, category = 'home') {
-  winBody.style.padding = '0';
-  winBody.style.overflow = 'hidden';
-
-  let sidebarHtml = `
-    <div class="store-sidebar">
-      <div class="store-nav-btn ${category === 'home' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'home')" title="Home"><i class="fas fa-home"></i></div>
-      <div class="store-nav-btn ${category === 'apps' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'apps')" title="Apps"><i class="fas fa-th-large"></i></div>
-      <div class="store-nav-btn ${category === 'gaming' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'gaming')" title="Gaming"><i class="fas fa-gamepad"></i></div>
-      <div class="store-nav-btn ${category === 'movies' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'movies')" title="Movies & TV"><i class="fas fa-film"></i></div>
-      <div class="store-nav-btn ${category === 'library' ? 'active' : ''}" onclick="renderStore(this.closest('.window-body'), 'library')" title="Library"><i class="fas fa-book"></i></div>
-    </div>
-  `;
-
-  let contentHtml = '';
-
-  if (category === 'library') {
-    contentHtml = `<div class="store-title">Library</div><div class="store-grid">`;
-    installedApps.filter(a => a.size > 0).forEach(app => {
-      contentHtml += createStoreCard(app, true);
-    });
-    contentHtml += `</div>`;
-  } else {
-    let filteredApps = APP_CATALOG;
-    if (category !== 'home') {
-      filteredApps = APP_CATALOG.filter(a => a.category === category);
-    } else {
-      filteredApps = APP_CATALOG.slice(0, 12);
-    }
-
-    const title = category === 'home' ? 'Top Free Apps' : category === 'apps' ? 'Apps' : category === 'gaming' ? 'Gaming' : 'Movies & TV';
-    contentHtml = `<div class="store-title">${title}</div><div class="store-grid">`;
-    filteredApps.forEach(app => {
-      contentHtml += createStoreCard(app, false);
-    });
-    contentHtml += `</div>`;
-  }
-
-  winBody.innerHTML = `
+/* STORE */
+function renderStore(winBody, category) {
+  let html = `
     <div class="store-layout">
-      ${sidebarHtml}
+      <div class="store-sidebar">
+        <div class="store-nav-btn active" title="Home"><i class="fas fa-home"></i></div>
+        <div class="store-nav-btn" title="Apps"><i class="fas fa-th-large"></i></div>
+        <div class="store-nav-btn" title="Gaming"><i class="fas fa-gamepad"></i></div>
+        <div class="store-nav-btn" title="Movies"><i class="fas fa-film"></i></div>
+      </div>
       <div class="store-content">
-        ${contentHtml}
-      </div>
-    </div>
+        <div class="store-title">Apps</div>
+        <div class="store-grid">
   `;
-}
-
-function createStoreCard(app, isLibrary) {
-  const isInstalled = installedApps.some(a => a.id === app.id);
-  const installData = activeInstalls[app.id];
-
-  let btnHtml = '';
-  if (installData) {
-    const isPaused = installData.paused;
-    const downloaded = installData.downloaded || 0;
-    const percent = Math.min(100, (downloaded / app.size) * 100);
-
-    btnHtml = `
-      <button class="store-btn installing" id="btn-${app.id}" disabled>${isPaused ? 'Paused' : 'Downloading...'}</button>
-      <div class="progress-container" id="prog-cont-${app.id}" style="display:block;">
-        <div class="progress-bar" id="prog-${app.id}" style="width: ${percent}%;"></div>
-      </div>
-      <div class="progress-text" id="prog-text-${app.id}" style="display:block;">
-        ${Math.round(downloaded)} MB / ${formatSize(app.size)}
-      </div>
-      <div class="store-download-controls">
-        <button class="ctrl-btn" id="pause-btn-${app.id}" onclick="togglePauseInstall('${app.id}')">${isPaused ? 'Resume' : 'Pause'}</button>
-        <button class="ctrl-btn cancel-btn" onclick="cancelInstall('${app.id}')">Cancel</button>
+  
+  APP_CATALOG.forEach(app => {
+    const isInstalled = installedApps.some(a => a.id === app.id);
+    html += `
+      <div class="store-card">
+        <img src="${app.icon}" alt="">
+        <div class="title">${app.name}</div>
+        <div class="size">${formatSize(app.size)}</div>
+        ${isInstalled 
+          ? `<button class="store-btn installed">Installed</button>`
+          : `<button class="store-btn" onclick="installApp('${app.id}', this)">Install</button>
+             <div class="progress-container" id="prog-${app.id}"><div class="progress-bar"></div></div>
+             <div class="progress-text" id="progtxt-${app.id}">0%</div>`
+        }
       </div>
     `;
-  } else if (isInstalled) {
-    btnHtml = `<button class="store-btn installed" onclick="openApp('${app.id}')">Open</button>`;
-    if (isLibrary) {
-      btnHtml += `<button class="uninstall-btn" style="margin-top:8px; width:100%;" onclick="uninstallApp('${app.id}')">Uninstall</button>`;
-    }
-  } else {
-    btnHtml = `<button class="store-btn" id="btn-${app.id}" onclick="startInstall('${app.id}')">Install</button>
-               <div class="progress-container" id="prog-cont-${app.id}"><div class="progress-bar" id="prog-${app.id}"></div></div>
-               <div class="progress-text" id="prog-text-${app.id}">0 MB / ${formatSize(app.size)}</div>`;
-  }
-
-  return `
-    <div class="store-card" id="card-${app.id}">
-      <img src="${app.icon}" alt="${app.name}" onerror="this.src='https://img.icons8.com/color/48/application.png'">
-      <div class="title">${app.name}</div>
-      <div class="size">${formatSize(app.size)}</div>
-      ${btnHtml}
-    </div>
-  `;
+  });
+  
+  html += `</div></div></div>`;
+  winBody.innerHTML = html;
 }
 
-function startInstall(appId) {
-  if (activeInstalls[appId]) return;
-  const app = APP_CATALOG.find(a => a.id === appId);
+window.installApp = function(id, btn) {
+  const app = APP_CATALOG.find(a => a.id === id);
   if (!app) return;
-
-  activeInstalls[appId] = { downloaded: 0, paused: false, timer: null };
-  runInstallLoop(appId);
-
-  const activeStoreWin = openWindows['store'];
-  if (activeStoreWin) {
-    renderStore(activeStoreWin.el.querySelector('.window-body'), 'home');
-  }
-}
-
-function runInstallLoop(appId) {
-  const app = APP_CATALOG.find(a => a.id === appId);
-  const data = activeInstalls[appId];
-  if (!app || !data) return;
-
-  const totalSize = app.size;
-  const speed = Math.random() * 20 + 10;
-  const intervalMs = 100;
-  const mbPerTick = (speed * intervalMs) / 1000;
-
-  data.timer = setInterval(() => {
-    if (data.paused) return;
-    data.downloaded += mbPerTick;
-
-    const progBar = document.getElementById(`prog-${appId}`);
-    const progText = document.getElementById(`prog-text-${appId}`);
-
-    if (data.downloaded >= totalSize) {
-      data.downloaded = totalSize;
-      clearInterval(data.timer);
-      delete activeInstalls[appId];
-
-      saveInstalledApp(app);
-      installedApps.push(app);
-
-      showToast('Installation Complete', `${app.name} installed successfully.`, app.icon);
-      renderStartMenu();
-
-      const activeStoreWin = openWindows['store'];
-      if (activeStoreWin) renderStore(activeStoreWin.el.querySelector('.window-body'), 'home');
-    } else {
-      const percent = (data.downloaded / totalSize) * 100;
-      if (progBar) progBar.style.width = `${percent}%`;
-      if (progText) progText.innerText = `${Math.round(data.downloaded)} MB / ${formatSize(totalSize)}`;
-    }
-  }, intervalMs);
-}
-
-function togglePauseInstall(appId) {
-  const data = activeInstalls[appId];
-  if (!data) return;
-  data.paused = !data.paused;
-  const pauseBtn = document.getElementById(`pause-btn-${appId}`);
-  const mainBtn = document.getElementById(`btn-${appId}`);
-  if (pauseBtn) pauseBtn.innerText = data.paused ? 'Resume' : 'Pause';
-  if (mainBtn) mainBtn.innerText = data.paused ? 'Paused' : 'Downloading...';
-}
-
-function cancelInstall(appId) {
-  const data = activeInstalls[appId];
-  if (data) {
-    if (data.timer) clearInterval(data.timer);
-    delete activeInstalls[appId];
-  }
-  showToast('Download Cancelled', `Download of ${ALL_APPS_MAP[appId]?.name || appId} cancelled.`, ALL_APPS_MAP[appId]?.icon || '');
-
-  const activeStoreWin = openWindows['store'];
-  if (activeStoreWin) renderStore(activeStoreWin.el.querySelector('.window-body'), 'home');
-}
-
-function uninstallApp(appId) {
-  const app = ALL_APPS_MAP[appId];
-  if (!app) return;
-
-  removeInstalledApp(appId);
-  installedApps = installedApps.filter(a => a.id !== appId);
-  showToast('App Uninstalled', `${app.name} has been removed.`, app.icon);
-
-  renderStartMenu();
-  if (openWindows['store']) renderStore(openWindows['store'].el.querySelector('.window-body'), 'home');
-  if (openWindows['settings']) renderSettingsView(openWindows['settings'].el.querySelector('.window-body'), 'apps');
-  if (openWindows[appId]) closeApp(appId);
-}
-
-/* SHUTDOWN / RESTART */
-document.getElementById('btnShutdown').addEventListener('click', () => {
-  document.getElementById('startMenu').classList.remove('open');
-  const animScreen = document.getElementById('shutdown-anim-screen');
-  animScreen.style.display = 'flex';
-  setTimeout(() => {
-    animScreen.style.display = 'none';
-    document.getElementById('shutdown-screen').style.display = 'flex';
-  }, 2000);
-});
-
-document.getElementById('btnRestart').addEventListener('click', () => {
-  document.getElementById('startMenu').classList.remove('open');
-  document.getElementById('restart-screen').style.display = 'flex';
-  setTimeout(() => { location.reload(); }, 3000);
-});
-
-function openWeatherWidget() { document.getElementById('weatherWidgetWindow').classList.add('open'); }
-function closeWeatherWidget() { document.getElementById('weatherWidgetWindow').classList.remove('open'); }
-
-function showBlueLoader() {
-  const loader = document.getElementById('blue-loader');
-  if (!loader) return;
-  loader.style.display = 'block';
-  setTimeout(() => { loader.style.display = 'none'; }, 1000);
-}
-
-/* CONTEXT MENU */
-const contextMenu = document.getElementById('contextMenu');
-let contextMenuOpenedAt = 0;
-
-function showContextMenuAt(x, y) {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const w = contextMenu.offsetWidth || 180;
-  const h = contextMenu.offsetHeight || 160;
-  x = Math.max(4, Math.min(x, vw - w - 4));
-  y = Math.max(4, Math.min(y, vh - h - 4));
-  contextMenu.style.left = x + 'px';
-  contextMenu.style.top = y + 'px';
-  contextMenu.style.display = 'block';
-  contextMenuOpenedAt = Date.now();
-}
-function closeContextMenu() { contextMenu.style.display = 'none'; }
-
-function showIconContextMenu(x, y, appKey) {
-  const icon = ALL_APPS_MAP[appKey];
-  contextMenu.innerHTML = `
-    <div class="context-item" data-action="open"><i class="fas fa-folder-open"></i> Open</div>
-    <div class="context-sep"></div>
-    <div class="context-item" data-action="properties"><i class="fas fa-circle-info"></i> Properties</div>
-  `;
-  contextMenu.querySelectorAll('.context-item').forEach(item => {
-    item.onclick = (ev) => {
-      ev.stopPropagation();
-      const action = item.dataset.action;
-      if (action === 'open') openApp(appKey);
-      else if (action === 'properties') {
-        showToast('Properties', `${icon.name} - Application (${formatSize(icon.size)})`, icon.icon);
-      }
-      closeContextMenu();
-    };
-  });
-  showContextMenuAt(x, y);
-}
-
-function showDesktopContextMenu(x, y) {
-  contextMenu.innerHTML = `
-    <div class="context-item" data-action="refresh"><i class="fas fa-sync-alt"></i> Refresh</div>
-    <div class="context-sep"></div>
-    <div class="context-item" data-action="personalize"><i class="fas fa-palette"></i> Personalization</div>
-  `;
-  contextMenu.querySelectorAll('.context-item').forEach(item => {
-    item.onclick = (ev) => {
-      ev.stopPropagation();
-      const action = item.dataset.action;
-      if (action === 'refresh') showBlueLoader();
-      else if (action === 'personalize') openApp('settings');
-      closeContextMenu();
-    };
-  });
-  showContextMenuAt(x, y);
-}
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.context-menu')) {
-    if (Date.now() - contextMenuOpenedAt < 350) return;
-    closeContextMenu();
-  }
-});
-
-/* ============================================================
-   DESKTOP ICON SELECTION · DRAG · PERSISTED POSITIONS
-   ============================================================ */
-const desktopSurface = document.getElementById('desktopSurface');
-const DESKTOP_POS_KEY = 'kcnx_desktop_positions';
-
-function getDesktopPositions() {
-  try { return JSON.parse(localStorage.getItem(DESKTOP_POS_KEY) || '{}'); }
-  catch (e) { return {}; }
-}
-function saveDesktopPositions(pos) {
-  try { localStorage.setItem(DESKTOP_POS_KEY, JSON.stringify(pos)); } catch (e) {}
-}
-
-function layoutDesktopIcons() {
-  const positions = getDesktopPositions();
-  const icons = Array.from(document.querySelectorAll('.desktop-icon'));
-  const maxW = desktopSurface.clientWidth || window.innerWidth;
-  const maxH = desktopSurface.clientHeight || (window.innerHeight - 60);
-  icons.forEach((icon, i) => {
-    const saved = positions[icon.dataset.app];
-    const iconW = icon.offsetWidth || 56;
-    const iconH = icon.offsetHeight || 74;
-    let x = saved ? saved.x : 12;
-    let y = saved ? saved.y : (12 + i * (iconH + 12));
-    x = Math.max(0, Math.min(x, maxW - iconW));
-    y = Math.max(0, Math.min(y, maxH - iconH));
-    icon.style.left = x + 'px';
-    icon.style.top = y + 'px';
-  });
-}
-
-function selectIcon(icon) {
-  document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
-  icon.classList.add('selected');
-}
-function deselectAllIcons() {
-  document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
-}
-
-let iconTapCount = 0;
-let iconTapTimer = null;
-let lastIconTapped = null;
-
-function handleIconTap(icon) {
-  if (lastIconTapped !== icon) {
-    clearTimeout(iconTapTimer);
-    iconTapCount = 0;
-  }
-  lastIconTapped = icon;
-  iconTapCount++;
-  clearTimeout(iconTapTimer);
-
-  if (iconTapCount === 1) {
-    iconTapTimer = setTimeout(() => { selectIcon(icon); iconTapCount = 0; }, 320);
-  } else if (iconTapCount === 2) {
-    iconTapTimer = setTimeout(() => {
-      selectIcon(icon);
-      openApp(icon.dataset.app);
-      iconTapCount = 0;
-    }, 320);
-  } else {
-    clearTimeout(iconTapTimer);
-    iconTapCount = 0;
-    const rect = icon.getBoundingClientRect();
-    showIconContextMenu(rect.left + rect.width / 2, rect.bottom + 4, icon.dataset.app);
-  }
-}
-
-function makeIconDraggable(icon) {
-  let dragging = false;
-  let moved = false;
-  let startX = 0, startY = 0, originLeft = 0, originTop = 0;
-
-  icon.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.stopPropagation();
-    dragging = true;
-    moved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-    originLeft = parseFloat(icon.style.left) || 0;
-    originTop = parseFloat(icon.style.top) || 0;
-    try { icon.setPointerCapture(e.pointerId); } catch (err) {}
-    icon.classList.add('dragging');
-  });
-
-  icon.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) moved = true;
-    if (!moved) return;
-    e.preventDefault();
-    const maxX = desktopSurface.clientWidth - icon.offsetWidth;
-    const maxY = desktopSurface.clientHeight - icon.offsetHeight;
-    const nx = Math.max(0, Math.min(originLeft + dx, maxX));
-    const ny = Math.max(0, Math.min(originTop + dy, maxY));
-    icon.style.left = nx + 'px';
-    icon.style.top = ny + 'px';
-  });
-
-  function endDrag(e) {
-    if (!dragging) return;
-    dragging = false;
-    icon.classList.remove('dragging');
-    try { icon.releasePointerCapture(e.pointerId); } catch (err) {}
-    if (moved) {
-      const positions = getDesktopPositions();
-      positions[icon.dataset.app] = {
-        x: parseFloat(icon.style.left) || 0,
-        y: parseFloat(icon.style.top) || 0
-      };
-      saveDesktopPositions(positions);
-    } else {
-      handleIconTap(icon);
-    }
-  }
-
-  icon.addEventListener('pointerup', endDrag);
-  icon.addEventListener('pointercancel', (e) => {
-    dragging = false;
-    icon.classList.remove('dragging');
-    try { icon.releasePointerCapture(e.pointerId); } catch (err) {}
-  });
-
-  icon.addEventListener('dblclick', (e) => {
-    e.stopPropagation();
-    selectIcon(icon);
-    openApp(icon.dataset.app);
-  });
-
-  icon.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    selectIcon(icon);
-    showIconContextMenu(e.clientX, e.clientY, icon.dataset.app);
-  });
-}
-
-function initDesktopIcons() {
-  document.querySelectorAll('.desktop-icon').forEach(makeIconDraggable);
-  layoutDesktopIcons();
-}
-
-window.addEventListener('resize', () => {
-  layoutDesktopIcons();
-});
-
-desktopSurface.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  if (e.target.closest('.desktop-icon')) return;
-  showDesktopContextMenu(e.clientX, e.clientY);
-});
-
-let surfaceTapCount = 0;
-let surfaceTapTimer = null;
-
-desktopSurface.addEventListener('pointerdown', (e) => {
-  if (e.target !== desktopSurface) return;
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-  surfaceTapCount++;
-  clearTimeout(surfaceTapTimer);
-
-  if (surfaceTapCount >= 3) {
-    clearTimeout(surfaceTapTimer);
-    surfaceTapCount = 0;
-    showDesktopContextMenu(e.clientX, e.clientY);
-    return;
-  }
-  surfaceTapTimer = setTimeout(() => { surfaceTapCount = 0; }, 400);
-});
-
-const selectionBox = document.getElementById('selection-box');
-let isSelecting = false, selStartX = 0, selStartY = 0, didDrag = false;
-let suppressDeselect = false;
-
-desktopSurface.addEventListener('mousedown', (e) => {
-  if (e.target !== desktopSurface) return;
-  if (e.button !== 0) return;
-  isSelecting = true;
-  didDrag = false;
-  selStartX = e.clientX;
-  selStartY = e.clientY;
-  selectionBox.style.left = selStartX + 'px';
-  selectionBox.style.top = selStartY + 'px';
-  selectionBox.style.width = '0px';
-  selectionBox.style.height = '0px';
-  selectionBox.style.display = 'block';
-});
-
-document.addEventListener('mousemove', (e) => {
-  if (!isSelecting) return;
-  const w = Math.abs(e.clientX - selStartX);
-  const h = Math.abs(e.clientY - selStartY);
-  if (w > 4 || h > 4) didDrag = true;
-  const boxLeft = Math.min(e.clientX, selStartX);
-  const boxTop  = Math.min(e.clientY, selStartY);
-  const boxRight  = boxLeft + w;
-  const boxBottom = boxTop  + h;
-  selectionBox.style.left = boxLeft + 'px';
-  selectionBox.style.top  = boxTop  + 'px';
-  selectionBox.style.width  = w + 'px';
-  selectionBox.style.height = h + 'px';
-  document.querySelectorAll('.desktop-icon').forEach(icon => {
-    const r = icon.getBoundingClientRect();
-    const hit = !(r.right < boxLeft || r.left > boxRight || r.bottom < boxTop || r.top > boxBottom);
-    icon.classList.toggle('selected', hit);
-  });
-});
-
-document.addEventListener('mouseup', () => {
-  if (!isSelecting) return;
-  isSelecting = false;
-  setTimeout(() => { selectionBox.style.display = 'none'; }, 90);
-  if (didDrag) {
-    suppressDeselect = true;
-    setTimeout(() => { suppressDeselect = false; }, 60);
-  }
-});
-
-desktopSurface.addEventListener('click', (e) => {
-  if (e.target !== desktopSurface) return;
-  if (suppressDeselect) return;
-  deselectAllIcons();
-  document.getElementById('startMenu').classList.remove('open');
-  closeFlyout();
-});
-
-/* TRAY FLYOUT INTEGRATION */
-const trayFlyout = document.getElementById('trayFlyout');
-const flyoutTitle = document.getElementById('flyoutTitle');
-const flyoutContent = document.getElementById('flyoutContent');
-
-function closeFlyout() { trayFlyout.classList.remove('open'); }
-
-document.querySelectorAll('.tray-item, .tray-clock').forEach(item => {
-  item.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const type = item.dataset.tray;
-    if (trayFlyout.classList.contains('open') && trayFlyout.dataset.active === type) { closeFlyout(); return; }
-    trayFlyout.dataset.active = type;
-    flyoutContent.innerHTML = '';
-
-    if (type === 'up') {
-      flyoutTitle.textContent = 'Hidden Icons';
-      flyoutContent.innerHTML = `
-        <div class="flyout-row" style="display:flex; justify-content:space-around; padding:10px 0;">
-          <img src="https://img.icons8.com/color/48/windows-security.png" style="width:20px; height:20px; cursor:pointer;" title="Windows Security" onclick="showToast('Windows Security', 'Actions needed in Windows Security.', 'https://img.icons8.com/color/48/windows-security.png')">
-          <img src="https://img.icons8.com/ios/50/synchronize.png" style="width:18px; height:18px; cursor:pointer; filter:brightness(0);" title="Sync Center">
-          <img src="https://img.icons8.com/deco/48/skydrive.png" style="width:18px; height:18px; cursor:pointer;" title="OneDrive">
-        </div>`;
-    } else if (type === 'wifi') {
-      openApp('settings');
+  
+  btn.style.display = 'none';
+  const progContainer = document.getElementById(`prog-${id}`);
+  const progText = document.getElementById(`progtxt-${id}`);
+  const progBar = progContainer.querySelector('.progress-bar');
+  
+  progContainer.style.display = 'block';
+  progText.style.display = 'block';
+  
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(interval);
       setTimeout(() => {
-        if (openWindows['settings']) renderSettingsView(openWindows['settings'].el.querySelector('.window-body'), 'network');
-      }, 50);
-      return;
-    } else if (type === 'sound') {
-      flyoutTitle.textContent = 'Sound';
-      flyoutContent.innerHTML = `<div class="flyout-row"><span>Volume</span><span>${appSettings.muted ? 'Muted' : appSettings.volume + '%'}</span></div>`;
-    } else {
-      flyoutTitle.textContent = 'System Status';
-      flyoutContent.innerHTML = '<div class="flyout-row"><span>All systems operational</span></div>';
+        installedApps.push(app);
+        saveInstalledApp(app);
+        renderStartMenu();
+        renderStore(btn.closest('.window-body'), 'home');
+        showToast('Installed', `${app.name} has been installed.`, app.icon);
+      }, 500);
     }
-    trayFlyout.classList.add('open');
+    progBar.style.width = `${progress}%`;
+    progText.textContent = `${Math.floor(progress)}%`;
+  }, 200);
+};
+
+window.uninstallApp = function(id) {
+  installedApps = installedApps.filter(a => a.id !== id);
+  removeInstalledApp(id);
+  renderStartMenu();
+  refreshSettings();
+  showToast('Uninstalled', 'App has been removed.', 'https://img.icons8.com/color/48/windows-11.png');
+};
+
+/* CALCULATOR */
+function initCalculator(winBody) {
+  const display = winBody.querySelector('.calc-display');
+  let currentInput = '0';
+  let expression = '';
+  
+  winBody.querySelectorAll('.calc-btn').forEach(btn => {
+    btn.onclick = () => {
+      let val = btn.textContent;
+      if (val === 'C') { expression = ''; currentInput = '0'; }
+      else if (val === '=') {
+        try { 
+          let evalExp = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+          expression = String(eval(evalExp) || 0);
+          currentInput = expression;
+        } catch { currentInput = 'Error'; expression = ''; }
+      }
+      else if (val === '±') { currentInput = String(parseFloat(currentInput || '0') * -1); expression = currentInput; }
+      else if (val === '%') { currentInput = String(parseFloat(currentInput || '0') / 100); expression = currentInput; }
+      else {
+        if (currentInput === '0' || currentInput === 'Error') currentInput = '';
+        currentInput += val;
+        expression += val;
+      }
+      display.textContent = currentInput;
+    }
   });
-});
-
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.tray-item') && !e.target.closest('.tray-clock') && !e.target.closest('.tray-flyout')) closeFlyout();
-});
-
-/* TASKBAR & START NAVIGATION */
-const startMenu = document.getElementById('startMenu');
-
-document.getElementById('taskbarCenter').addEventListener('click', (e) => {
-  const icon = e.target.closest('.taskbar-icon');
-  if (!icon) return;
-  const appKey = icon.dataset.app;
-  if (appKey === 'start') {
-    startMenu.classList.toggle('open');
-    return;
-  }
-  openApp(appKey);
-});
-
-document.getElementById('startApps').addEventListener('click', (e) => {
-  const app = e.target.closest('.start-app-item');
-  if (!app) return;
-  openApp(app.dataset.app);
-});
+}
 
 /* CLOCK */
 function updateClock() {
   const now = new Date();
-  const opts = { hour: '2-digit', minute: '2-digit', hour12: !appSettings.clock24 };
-  if (appSettings.showSeconds) opts.second = '2-digit';
-  const timeEl = document.getElementById('trayTime');
-  const dateEl = document.getElementById('trayDate');
-  if (timeEl) timeEl.textContent = now.toLocaleTimeString([], opts);
-  if (dateEl) {
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    dateEl.textContent = `${day}-${month}-${year}`;
+  const timeSpan = document.getElementById('trayTime');
+  const dateSpan = document.getElementById('trayDate');
+  if (!timeSpan || !dateSpan) return;
+  
+  let hours = now.getHours();
+  let minutes = now.getMinutes();
+  let seconds = now.getSeconds();
+  let ampm = hours >= 12 ? 'PM' : 'AM';
+  
+  if (!appSettings.clock24) {
+    hours = hours % 12;
+    hours = hours ? hours : 12;
   }
+  
+  const pad = (n) => n.toString().padStart(2, '0');
+  
+  timeSpan.textContent = appSettings.clock24 
+    ? `${pad(hours)}:${pad(minutes)}${appSettings.showSeconds ? ':' + pad(seconds) : ''}`
+    : `${hours}:${pad(minutes)}${appSettings.showSeconds ? ':' + pad(seconds) : ''} ${ampm}`;
+    
+  dateSpan.textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
 }
 setInterval(updateClock, 1000);
-updateClock();
 
-/* BOOT */
-loadSettings();
-applySettings();
-initDesktopIcons();
-
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loading-screen').classList.add('hidden');
-    const startupSound = new Audio('https://files.catbox.moe/a6tds4.mp3');
-    startupSound.volume = appSettings.muted ? 0 : appSettings.volume / 100;
-    startupSound.play().catch(e => console.log('Audio playback blocked:', e));
-    if (!isFullscreen()) {
-      const hint = document.getElementById('fs-hint');
-      if (hint) {
-        hint.style.display = 'block';
-        setTimeout(hideFsHint, 7000);
-      }
+/* DESKTOP ICONS & CONTEXT MENU */
+function initDesktopIcons() {
+  const defaultPositions = [
+    { top: '15px', left: '15px' },
+    { top: '95px', left: '15px' }
+  ];
+  
+  document.querySelectorAll('.desktop-icon').forEach((icon, index) => {
+    if (defaultPositions[index]) {
+      icon.style.top = defaultPositions[index].top;
+      icon.style.left = defaultPositions[index].left;
     }
-    layoutDesktopIcons();
-  }, 1800);
+    
+    icon.addEventListener('dblclick', () => {
+      openApp(icon.dataset.app);
+    });
+    
+    let isDragging = false;
+    let startX, startY, initialX, initialY;
+    
+    icon.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      
+      const rect = icon.getBoundingClientRect();
+      initialX = rect.left;
+      initialY = rect.top;
+      
+      icon.classList.add('selected');
+      
+      const onMove = (moveEvent) => {
+        if (Math.abs(moveEvent.clientX - startX) > 5 || Math.abs(moveEvent.clientY - startY) > 5) {
+          isDragging = true;
+          icon.classList.add('dragging');
+          const dx = moveEvent.clientX - startX;
+          const dy = moveEvent.clientY - startY;
+          icon.style.left = `${initialX + dx}px`;
+          icon.style.top = `${initialY + dy}px`;
+        }
+      };
+      
+      const onUp = () => {
+        icon.classList.remove('dragging');
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        setTimeout(() => { icon.classList.remove('selected'); }, 100);
+        
+        // Auto Align to Grid
+        if (isDragging) {
+          const gridSize = 80;
+          const offset = 15;
+          let snapX = Math.round((parseFloat(icon.style.left) - offset) / gridSize) * gridSize + offset;
+          let snapY = Math.round((parseFloat(icon.style.top) - offset) / gridSize) * gridSize + offset;
+          icon.style.left = `${Math.max(offset, snapX)}px`;
+          icon.style.top = `${Math.max(offset, snapY)}px`;
+        }
+      };
+      
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+  });
+
+  const contextMenu = document.getElementById('contextMenu');
+  document.getElementById('desktopSurface').addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.window') || e.target.closest('.desktop-icon') || e.target.closest('.taskbar-search-container')) return;
+    e.preventDefault();
+    contextMenu.innerHTML = `
+      <div class="context-item" onclick="location.reload()"><i class="fas fa-sync"></i> Refresh</div>
+      <div class="context-sep"></div>
+      <div class="context-item" onclick="openApp('settings')"><i class="fas fa-palette"></i> Personalize</div>
+      <div class="context-item" onclick="openApp('terminal')"><i class="fas fa-terminal"></i> Open Terminal</div>
+    `;
+    contextMenu.style.display = 'block';
+    contextMenu.style.left = `${e.clientX}px`;
+    contextMenu.style.top = `${e.clientY}px`;
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.context-menu')) contextMenu.style.display = 'none';
+  });
+}
+
+/* DESKTOP SELECTION BOX */
+let isSelecting = false;
+let selStartX = 0, selStartY = 0;
+const selectionBox = document.getElementById('selection-box');
+const desktopSurface = document.getElementById('desktopSurface');
+
+desktopSurface.addEventListener('mousedown', (e) => {
+  if (e.target.closest('.desktop-icon') || e.target.closest('.window') || e.target.closest('.taskbar-search-container')) return;
+  isSelecting = true;
+  selStartX = e.clientX;
+  selStartY = e.clientY;
+  selectionBox.style.display = 'block';
+  selectionBox.style.left = `${selStartX}px`;
+  selectionBox.style.top = `${selStartY}px`;
+  selectionBox.style.width = '0px';
+  selectionBox.style.height = '0px';
+  document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
 });
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (startMenu.classList.contains('open')) startMenu.classList.remove('open');
-    closeFlyout();
-    closeContextMenu();
+desktopSurface.addEventListener('mousemove', (e) => {
+  if (!isSelecting) return;
+  const currentX = e.clientX;
+  const currentY = e.clientY;
+  const width = Math.abs(currentX - selStartX);
+  const height = Math.abs(currentY - selStartY);
+  const left = Math.min(currentX, selStartX);
+  const top = Math.min(currentY, selStartY);
+  
+  selectionBox.style.left = `${left}px`;
+  selectionBox.style.top = `${top}px`;
+  selectionBox.style.width = `${width}px`;
+  selectionBox.style.height = `${height}px`;
+});
+
+desktopSurface.addEventListener('mouseup', (e) => {
+  if (!isSelecting) return;
+  isSelecting = false;
+  selectionBox.style.display = 'none';
+  
+  const boxRect = selectionBox.getBoundingClientRect();
+  document.querySelectorAll('.desktop-icon').forEach(icon => {
+    const iconRect = icon.getBoundingClientRect();
+    if (boxRect.left < iconRect.right && boxRect.right > iconRect.left &&
+        boxRect.top < iconRect.bottom && boxRect.bottom > iconRect.top) {
+      icon.classList.add('selected');
+    }
+  });
+});
+
+/* EXPLORER CONTEXT MENU */
+document.addEventListener('contextmenu', (e) => {
+  const winBody = e.target.closest('.window-body');
+  if (winBody && winBody.querySelector('.explorer-layout')) {
+    e.preventDefault();
+    const menu = document.getElementById('contextMenu');
+    const folder = winBody.dataset.folder || 'Desktop';
+    menu.innerHTML = `
+      <div class="context-item"><i class="fas fa-eye"></i> View</div>
+      <div class="context-item"><i class="fas fa-sort"></i> Sort by</div>
+      <div class="context-item" onclick="refreshExplorer(this)"><i class="fas fa-sync"></i> Refresh</div>
+      <div class="context-sep"></div>
+      <div class="context-item" onclick="newTextFile(this, '${folder}')"><i class="fas fa-file-alt"></i> New > Text Document</div>
+    `;
+    menu.style.display = 'block';
+    menu.style.left = `${e.clientX}px`;
+    menu.style.top = `${e.clientY}px`;
   }
 });
-</script>
 
+window.refreshExplorer = function(el) {
+  const winBody = el.closest('.window-body');
+  renderExplorer(winBody, winBody.dataset.folder);
+  document.getElementById('contextMenu').style.display = 'none';
+};
+window.newTextFile = function(el, folder) {
+  const name = prompt('Enter file name:', 'New Text Document.txt');
+  if (name) {
+    const newFile = { id: Date.now().toString(), name, folder, size: 0, date: new Date().toLocaleDateString(), content: '' };
+    const files = getStoredFiles();
+    files.push(newFile);
+    saveStoredFiles(files);
+    const winBody = el.closest('.window-body');
+    renderExplorer(winBody, folder);
+  }
+  document.getElementById('contextMenu').style.display = 'none';
+};
+
+/* TASKBAR EVENTS */
+document.getElementById('taskbarCenter').addEventListener('click', (e) => {
+  const icon = e.target.closest('.taskbar-icon');
+  if (!icon) return;
+  const app = icon.dataset.app;
+  if (app === 'start') {
+    const sm = document.getElementById('startMenu');
+    sm.classList.toggle('open');
+    document.getElementById('desktop').classList.toggle('blurred', sm.classList.contains('open'));
+  } else if (app === 'taskview') {
+    showToast('Task View', 'Task view is not implemented in this build.', 'https://img.icons8.com/color/48/windows-11.png');
+  } else {
+    const winObj = openWindows[app];
+    if (winObj) {
+      if (winObj.el.classList.contains('open')) {
+        minimizeApp(app);
+      } else {
+        winObj.el.classList.add('open');
+        focusWindow(app);
+      }
+    } else {
+      openApp(app);
+    }
+  }
+});
+
+document.addEventListener('click', (e) => {
+  const sm = document.getElementById('startMenu');
+  if (sm.classList.contains('open') && !sm.contains(e.target) && !e.target.closest('[data-app="start"]')) {
+    sm.classList.remove('open');
+    document.getElementById('desktop').classList.remove('blurred');
+  }
+});
+
+document.getElementById('startApps').addEventListener('click', (e) => {
+  const item = e.target.closest('.start-app-item');
+  if (item) {
+    openApp(item.dataset.app);
+  }
+});
+
+/* TRAY FLYOUT */
+window.openFlyout = function(title, contentHTML) {
+  document.getElementById('flyoutTitle').textContent = title;
+  document.getElementById('flyoutContent').innerHTML = contentHTML;
+  document.getElementById('trayFlyout').classList.add('open');
+};
+window.closeFlyout = function() {
+  document.getElementById('trayFlyout').classList.remove('open');
+};
+document.querySelectorAll('.tray-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const type = item.dataset.tray;
+    if (type === 'wifi') {
+      openFlyout('Network', '<div class="flyout-row">Wi-Fi</div><div class="flyout-row">Connected to KCNX_HighSpeed_5G</div>');
+    } else if (type === 'sound') {
+      openFlyout('Sound', `<div class="flyout-row">Volume: ${appSettings.volume}%</div>`);
+    } else if (type === 'battery') {
+      openFlyout('Battery', '<div class="flyout-row">100% - Plugged in</div>');
+    } else if (type === 'lang') {
+      openFlyout('Language', '<div class="flyout-row">ENG / IN</div>');
+    }
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.tray-item') && !e.target.closest('.tray-flyout')) {
+    closeFlyout();
+  }
+});
+
+/* SHUTDOWN / RESTART */
+document.getElementById('btnShutdown').addEventListener('click', () => {
+  document.getElementById('shutdown-anim-screen').style.display = 'flex';
+  setTimeout(() => {
+    document.getElementById('shutdown-anim-screen').style.display = 'none';
+    document.getElementById('shutdown-screen').style.display = 'flex';
+  }, 2000);
+});
+document.getElementById('btnRestart').addEventListener('click', () => {
+  document.getElementById('restart-screen').style.display = 'flex';
+  setTimeout(() => location.reload(), 2000);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && (e.key === 'F4' || e.key === 'w' || e.key === 'W')) {
+    if (document.getElementById('shutdown-screen').style.display === 'flex') {
+      document.getElementById('shutdown-screen').style.display = 'none';
+      setTimeout(() => location.reload(), 100);
+    }
+  }
+});
+
+/* WEATHER WIDGET */
+window.openWeatherWidget = function() {
+  document.getElementById('weatherWidgetWindow').classList.add('open');
+};
+window.closeWeatherWidget = function() {
+  document.getElementById('weatherWidgetWindow').classList.remove('open');
+};
+
+/* SEARCH BAR LOGIC */
+function initSearchBar() {
+  const searchBar = document.getElementById('desktopSearchBar');
+  const searchDropdown = document.getElementById('searchDropdown');
+  const searchInput = document.getElementById('searchInput');
+  const searchResults = document.getElementById('searchResults');
+
+  if (searchBar && searchDropdown) {
+    searchBar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      searchDropdown.style.display = 'block';
+      void searchDropdown.offsetWidth; 
+      searchDropdown.classList.add('open');
+      searchInput.focus();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      if (!query) {
+        searchResults.innerHTML = `<div class="search-dropdown-empty">No recent searches</div>`;
+        return;
+      }
+      const filtered = installedApps.filter(app => app.name.toLowerCase().includes(query));
+      if (filtered.length === 0) {
+        searchResults.innerHTML = `<div class="search-dropdown-empty">No results found</div>`;
+      } else {
+        searchResults.innerHTML = filtered.map(app => `
+          <div class="context-item" onclick="openApp('${app.id}'); document.getElementById('searchDropdown').classList.remove('open');">
+            <img src="${app.icon}" width="16" height="16" style="margin-right: 8px;"> ${app.name}
+          </div>
+        `).join('');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!searchDropdown.contains(e.target) && e.target !== searchBar && !searchBar.contains(e.target)) {
+        searchDropdown.classList.remove('open');
+        setTimeout(() => {
+          if (!searchDropdown.classList.contains('open')) {
+            searchDropdown.style.display = 'none';
+          }
+        }, 150);
+      }
+    });
+  }
+}
+
+/* INIT */
+loadSettings();
+applySettings();
+setTimeout(() => {
+  document.getElementById('loading-screen').classList.add('hidden');
+}, 1500);
+</script>
 </body>
 </html>
