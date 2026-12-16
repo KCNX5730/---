@@ -65,7 +65,7 @@
     .desktop-icons-container { position:absolute; inset:0; z-index:5; pointer-events:none; }
     .desktop-icon {
       position:absolute; display:flex; flex-direction:column; align-items:center;
-      width:44px; padding:3px; border-radius:4px; cursor:grab; color:#fff;
+      width:46px; padding:3px; border-radius:4px; cursor:grab; color:#fff;
       text-shadow:0 1px 3px rgba(0,0,0,0.85); transition:background 0.1s;
       pointer-events:auto; touch-action:none; gap:2px;
     }
@@ -105,10 +105,10 @@
     .taskbar-center {
       flex:1 1 auto; display:flex; align-items:center; justify-content:center;
       gap:2px; height:100%; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
-      padding-left:14px;
+      padding:0 8px;
     }
     .taskbar-center::-webkit-scrollbar { display:none; }
-    .taskbar-pinned-apps { display:flex; align-items:center; gap:2px; height:100%; }
+    .taskbar-pinned-apps { display:flex; align-items:center; justify-content:center; gap:2px; height:100%; flex-shrink:0; }
 
     .taskbar-icon {
       width:32px; height:32px; display:flex; align-items:center; justify-content:center;
@@ -121,9 +121,9 @@
     .taskbar-icon:active { transform:scale(0.88); }
     .taskbar-icon.running-app::after { content:''; position:absolute; bottom:1px; left:50%; transform:translateX(-50%); width:12px; height:2px; background:#0078D7; border-radius:2px; }
 
-    .taskbar-search-container { position:relative; display:flex; align-items:center; margin-left:4px; margin-right:2px; flex-shrink:0; }
+    .taskbar-search-container { position:relative; display:flex; align-items:center; margin:0 3px; flex-shrink:0; }
     .taskbar-search-bar {
-      width:132px; height:24px; background:#fff; border-radius:12px; display:flex; align-items:center; padding:0 9px;
+      width:126px; height:24px; background:#fff; border-radius:12px; display:flex; align-items:center; padding:0 9px;
       box-shadow:0 1px 4px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.05); cursor:text;
     }
     .taskbar-search-bar i { color:#555; font-size:10px; margin-right:5px; }
@@ -479,11 +479,11 @@
       .weather-widget img { width:14px; height:14px; }
       .weather-desc { display:none; }
       .weather-temp { font-size:9px; }
-      .taskbar-icon { width:30px; height:30px; }
-      .taskbar-icon img { width:17px; height:17px; }
-      .taskbar-icon[data-app="start"] img { width:19px; height:19px; }
-      .taskbar-search-bar { width:106px; height:22px; }
-      .taskbar-search-bar span { font-size:9px; }
+      .taskbar-icon { width:28px; height:28px; }
+      .taskbar-icon img { width:16px; height:16px; }
+      .taskbar-icon[data-app="start"] img { width:18px; height:18px; }
+      .taskbar-search-bar { width:92px; height:22px; padding:0 7px; }
+      .taskbar-search-bar span { font-size:8.5px; }
       .tray-item { padding:0 3px; height:24px; }
       .tray-item i { font-size:11px; }
       .stock-ticker { width:72px; font-size:8px; }
@@ -496,7 +496,7 @@
       .window { width:96vw; height:82vh; }
       .calendar-flyout { width:270px; }
       .quick-settings-popup { width:260px; }
-      .taskbar-center { gap:1px; padding-left:8px; }
+      .taskbar-center { gap:1px; padding:0 4px; }
     }
 
     @media (orientation: landscape) and (max-height: 480px) {
@@ -749,7 +749,7 @@ function toggleSetting(k){ appSettings[k]=!appSettings[k]; persistSettings(); ap
 
 /* DATABASE & STORAGE */
 let db;
-const dbReq = indexedDB.open("index.db",2);
+const dbReq = indexedDB.open("index.db",3);
 dbReq.onupgradeneeded = e => { db=e.target.result; if(!db.objectStoreNames.contains('state')) db.createObjectStore('state'); if(!db.objectStoreNames.contains('installedApps')) db.createObjectStore('installedApps',{keyPath:'id'}); };
 dbReq.onsuccess = e => { db=e.target.result; loadInstalledApps(()=>{ renderTaskbar(); renderStartMenu(); renderDesktopIcons(); loadBackground(); initBattery(); initWeatherCarousel(); initStockTicker(); renderCalendar(); }); };
 
@@ -779,9 +779,9 @@ let currentWallpaper = BG_OPTIONS[0];
 function saveBackground(url){ currentWallpaper=url; document.getElementById('desktop').style.backgroundImage=`url('${url}')`; if(db) db.transaction('state','readwrite').objectStore('state').put(url,'wallpaper'); refreshSettings(); }
 function loadBackground(){ if(!db) return; const req=db.transaction('state','readonly').objectStore('state').get('wallpaper'); req.onsuccess=()=>{ if(req.result){ currentWallpaper=req.result; document.getElementById('desktop').style.backgroundImage=`url('${req.result}')`; } }; }
 
-/* DEFAULT INSTALLED APPS */
+/* DEFAULT INSTALLED APPS (INCLUDES GTA III & GTA VICE CITY) */
 const DEFAULT_INSTALLED = [
-  {id:'edge',name:'Microsoft Edge',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/edge.png',category:'apps',url:'https://kcnx5730.github.io/3.14159'},
+  {id:'edge',name:'Microsoft Edge',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/edge.png',category:'apps',url:'./edge.html'},
   {id:'store',name:'Microsoft Store',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/store.ico',category:'apps'},
   {id:'explorer',name:'File Explorer',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/explorer.png',category:'apps'},
   {id:'settings',name:'Settings',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/settings.ico',category:'apps'},
@@ -790,16 +790,18 @@ const DEFAULT_INSTALLED = [
   {id:'terminal',name:'Terminal',size:0,icon:'https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img/terminal.ico',category:'apps'},
   {id:'netflix',name:'Netflix',size:0,icon:'https://img.icons8.com/color/48/netflix.png',category:'apps'},
   {id:'recyclebin',name:'Recycle Bin',size:0,icon:'https://img.icons8.com/color/48/recycle-bin.png',category:'apps'},
-  {id:'vlc',name:'VLC Media Player',size:45,icon:'https://img.icons8.com/color/48/vlc.png',category:'apps'}
+  {id:'vlc',name:'VLC Media Player',size:45,icon:'https://img.icons8.com/color/48/vlc.png',category:'apps'},
+  {id:'gta3',name:'GTA III',size:3500,icon:'https://i.ibb.co/tpn5GsJX/463-4630434-grand-theft-auto-iii-gta-3-folder-icon.png',category:'gaming',url:'./gtaIII.html'},
+  {id:'gtavc',name:'GTA Vice City',size:4200,icon:'https://i.ibb.co/gFvwtCvW/images-4.jpg',category:'gaming',url:'./gtavc.html'}
 ];
 
 /* STORE CATALOG - MULTIPLE SECTIONS */
 const APP_CATALOG = [
   /* Gaming */
+  {id:'gta3',name:'GTA III',size:3500,icon:'https://i.ibb.co/tpn5GsJX/463-4630434-grand-theft-auto-iii-gta-3-folder-icon.png',category:'gaming',url:'./gtaIII.html'},
+  {id:'gtavc',name:'GTA Vice City',size:4200,icon:'https://i.ibb.co/gFvwtCvW/images-4.jpg',category:'gaming',url:'./gtavc.html'},
   {id:'minecraft',name:'Minecraft',size:800,icon:'https://files.catbox.moe/9hwdjx.png',category:'gaming',url:'https://share.google/mCKz1CQlmOHPlgu1l'},
   {id:'gtavi',name:'GTA VI',size:5000,icon:'https://files.catbox.moe/9qokht.jpg',category:'gaming',url:'https://kcnx5730.github.io/192.10.145.187.134.1/'},
-  {id:'gta3',name:'GTA III',size:3500,icon:'https://i.ibb.co/tpn5GsJX/463-4630434-grand-theft-auto-iii-gta-3-folder-icon.png',category:'gaming',url:'https://kcnx5730.github.io/192.10.145.187.134.1/gta%20III.html'},
-  {id:'gtavc',name:'GTA Vice City',size:4200,icon:'https://i.ibb.co/gFvwtCvW/images-4.jpg',category:'gaming',url:'https://kcnx5730.github.io/192.10.145.187.134.1/gtavc.html'},
   {id:'roblox',name:'Roblox',size:120,icon:'https://img.icons8.com/color/48/roblox.png',category:'gaming',url:'https://www.roblox.com'},
   {id:'amongus',name:'Among Us',size:250,icon:'https://img.icons8.com/color/48/among-us.png',category:'gaming',url:'https://poki.com/en/g/among-us'},
   {id:'subway',name:'Subway Surfers',size:300,icon:'https://img.icons8.com/color/48/subway-surfers.png',category:'gaming',url:'https://poki.com/en/g/subway-surfers'},
@@ -838,6 +840,8 @@ let installedApps = [];
 const ALL_APPS_MAP = {};
 DEFAULT_INSTALLED.forEach(a=>ALL_APPS_MAP[a.id]=a);
 APP_CATALOG.forEach(a=>ALL_APPS_MAP[a.id]=a);
+ALL_APPS_MAP['gta3'].url = './gtaIII.html';
+ALL_APPS_MAP['gtavc'].url = './gtavc.html';
 const IMG='https://raw.githubusercontent.com/notAperson535/Win11-HTML/c4289ccd494bea102381b6f0765c0d4fd802c9c3/img';
 
 function formatSize(mb){ return !mb ? 'System App' : (mb<1024 ? mb+' MB' : (mb/1024).toFixed(2)+' GB'); }
@@ -851,6 +855,18 @@ function loadInstalledApps(cb){
       const tx=db.transaction('installedApps','readwrite');
       DEFAULT_INSTALLED.forEach(app=>tx.objectStore('installedApps').put(app));
       installedApps=DEFAULT_INSTALLED.slice();
+    } else {
+      ['gta3','gtavc'].forEach(gid=>{
+        const defApp = DEFAULT_INSTALLED.find(x=>x.id===gid);
+        const existing = installedApps.find(x=>x.id===gid);
+        if(!existing && defApp){
+          installedApps.push(defApp);
+          db.transaction('installedApps','readwrite').objectStore('installedApps').put(defApp);
+        } else if(existing && defApp){
+          existing.url = defApp.url;
+          existing.icon = defApp.icon;
+        }
+      });
     }
     cb();
   };
@@ -862,12 +878,14 @@ function removeInstalledApp(id){ if(db) db.transaction('installedApps','readwrit
 let taskbarPinned = JSON.parse(localStorage.getItem('kcnx_taskbar_pinned') || 'null');
 if (!Array.isArray(taskbarPinned)) taskbarPinned = ['edge','explorer','store'];
 taskbarPinned = taskbarPinned.filter(id=>id!=='asphalt');
-let desktopApps = JSON.parse(localStorage.getItem('kcnx_desktop_apps') || 'null');
-if (!Array.isArray(desktopApps)) desktopApps = ['edge','recyclebin'];
+
+let desktopApps = JSON.parse(localStorage.getItem('kcnx_desktop_apps_v2') || 'null');
+if (!Array.isArray(desktopApps)) desktopApps = ['edge','recyclebin','gta3','gtavc'];
 desktopApps = desktopApps.filter(id=>id!=='asphalt');
+['gta3','gtavc'].forEach(gid=>{ if(!desktopApps.includes(gid)) desktopApps.push(gid); });
 
 function saveTaskbarPinned(){ localStorage.setItem('kcnx_taskbar_pinned', JSON.stringify(taskbarPinned)); }
-function saveDesktopApps(){ localStorage.setItem('kcnx_desktop_apps', JSON.stringify(desktopApps)); }
+function saveDesktopApps(){ localStorage.setItem('kcnx_desktop_apps_v2', JSON.stringify(desktopApps)); }
 
 function pinToTaskbar(id){ if(!taskbarPinned.includes(id)){ taskbarPinned.push(id); saveTaskbarPinned(); renderTaskbar(); } }
 function unpinFromTaskbar(id){ taskbarPinned = taskbarPinned.filter(x=>x!==id); saveTaskbarPinned(); renderTaskbar(); }
@@ -876,7 +894,7 @@ function removeFromTaskbar(id){ unpinFromTaskbar(id); if(openWindows[id]) closeA
 function addToDesktop(id){ if(!desktopApps.includes(id)){ desktopApps.push(id); saveDesktopApps(); renderDesktopIcons(); } }
 function removeFromDesktop(id){ desktopApps = desktopApps.filter(x=>x!==id); saveDesktopApps(); renderDesktopIcons(); }
 
-/* RENDER TASKBAR */
+/* RENDER TASKBAR (CENTERED CLUSTER) */
 function renderTaskbar(){
   const center = document.getElementById('taskbarCenter');
   center.innerHTML = `
@@ -904,7 +922,7 @@ function renderTaskbar(){
 }
 
 /* DESKTOP ICONS COLLISION FREE */
-const GRID_X = 54, GRID_Y = 68, OFFSET = 12;
+const GRID_X = 56, GRID_Y = 68, OFFSET = 12;
 let iconPositions = {};
 
 function renderDesktopIcons(){
@@ -1139,7 +1157,7 @@ async function renderOverlayDefault(){
       <div id="overlayNewsList"><div style="padding:8px; color:#888; font-size:10px;">Loading headlines...</div></div>
     </div>
   `;
-  const topApps=['edge','notepad','store','settings','terminal'];
+  const topApps=['edge','gta3','gtavc','notepad','store','settings','terminal'];
   document.getElementById('searchTopApps').innerHTML=topApps.map(id=>{
     const app=ALL_APPS_MAP[id];
     return `<div class="search-app-card" onclick="openApp('${id}'); closeDesktopSearch();">
@@ -1232,10 +1250,20 @@ function openApp(key, content=''){
   else if(key==='notepad'){ winBody.innerHTML=`<div style="display:flex;flex-direction:column;height:100%;"><div class="notepad-menubar"><span onclick="toggleNotepadMenu(event,'File')">File</span><span onclick="toggleNotepadMenu(event,'Edit')">Edit</span><span onclick="toggleNotepadMenu(event,'Format')">Format</span><span onclick="toggleNotepadMenu(event,'View')">View</span><span onclick="toggleNotepadMenu(event,'Help')">Help</span></div><textarea class="notepad-textarea" id="notepadTextarea-${key}">${content||''}</textarea></div>`; }
   else if(key==='settings'){ winBody.style.padding='0'; winBody.style.overflow='hidden'; renderSettingsView(winBody,'system'); }
   else if(key==='calculator'){ winBody.innerHTML=`<div style="max-width:260px;margin:0 auto;"><div class="calc-display">0</div><div class="calc-grid">${['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button class="calc-btn ${k==='='?'accent':''}" ${k==='='?'style="grid-column:span 2;"':''}>${k}</button>`).join('')}</div></div>`; initCalculator(winBody); }
-  else if(key==='edge'){ winBody.style.padding='0'; winBody.innerHTML=`<iframe src="https://kcnx5730.github.io/3.14159" style="width:100%;height:100%;border:none;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`; }
+  else if(key==='edge'){ winBody.style.padding='0'; winBody.innerHTML=`<iframe src="${app.url||'./edge.html'}" title="Microsoft Edge" style="width:100%;height:100%;border:none;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`; }
   else if(key==='netflix'){ winBody.style.padding='0'; winBody.innerHTML=`<iframe src="https://kcnx5730.github.io/kcnxdevsitepersonal/" style="width:100%;height:100%;border:none;background:#000;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`; winObj.isMaximized=true; applyMaximizedState(winEl); }
   else if(key==='vlc'){ winBody.innerHTML=`<div style="background:#222;color:#fff;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;"><i class="fas fa-play-circle" style="font-size:56px;margin-bottom:14px;color:#f39c12;"></i><h2>VLC Media Player</h2><p>Ready to play media files.</p></div>`; }
-  else if(key==='gta3'||key==='gtavc'||key==='gtavi'||key==='minecraft'){
+  else if(key==='gta3'){
+    winBody.style.padding='0'; winBody.style.overflow='hidden';
+    winBody.innerHTML=`<iframe src="./gtaIII.html" title="GTA III" style="width:100%;height:100%;border:none;background:#000;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
+    winObj.isMaximized=true; applyMaximizedState(winEl);
+  }
+  else if(key==='gtavc'){
+    winBody.style.padding='0'; winBody.style.overflow='hidden';
+    winBody.innerHTML=`<iframe src="./gtavc.html" title="GTA Vice City" style="width:100%;height:100%;border:none;background:#000;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
+    winObj.isMaximized=true; applyMaximizedState(winEl);
+  }
+  else if(key==='gtavi'||key==='minecraft'){
     winBody.style.padding='0'; winBody.style.overflow='hidden';
     winBody.innerHTML=`<iframe src="${app.url}" title="${app.name}" style="width:100%;height:100%;border:none;background:#000;" allow="clipboard-read; clipboard-write; fullscreen; autoplay"></iframe>`;
     winObj.isMaximized=true; applyMaximizedState(winEl);
@@ -1704,14 +1732,14 @@ function randomStockUpdate(){
   const isNifty = !stockToggle;
   stockToggle = !stockToggle;
   const name = isNifty ? 'NIFTY 50' : 'SENSEX 30';
-  const pct = (Math.random()*2.4 - 1.0); // -1.0% to +1.4%
+  const pct = (Math.random()*3.2 - 1.4);
   const sign = pct >= 0 ? '+' : '';
   stockText.textContent = `${name} ${sign}${pct.toFixed(2)}%`;
   stockText.className = pct >= 0 ? 'stock-up' : 'stock-down';
 }
 function initStockTicker(){
   randomStockUpdate();
-  setInterval(randomStockUpdate, 25000);
+  setInterval(randomStockUpdate, 15000);
 }
 
 /* TASK VIEW */
